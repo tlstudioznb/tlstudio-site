@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN" class="no-js">
 <head>
 <meta charset="UTF-8">
@@ -491,6 +491,10 @@ textarea.field{min-height:150px;resize:vertical}
 .copy-btn{background:var(--l0)}
 .copy-btn:hover{background:var(--l1)}
 
+.row-note{margin-top:10px;font-size:12.5px;color:var(--ink-3)}
+.row-note a{color:var(--ink);border-bottom:1px solid var(--line-2);padding-bottom:1px}
+.row-note a:hover{border-color:var(--ink)}
+
 /* ---------------------------------------------------------- project page */
 .page-hero{padding:clamp(104px,13vw,150px) 0 clamp(28px,4vw,44px)}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);margin-bottom:24px}
@@ -745,9 +749,694 @@ textarea.field{min-height:150px;resize:vertical}
 .js [data-stream] .ch{opacity:1;filter:none}
   .js .reveal{opacity:1;transform:none}
 }
+/* ============================================================
+   V2 — 拟态玻璃 / 结构收紧 / 精致动效
+   ============================================================ */
+:root{
+  --pad:clamp(18px,4vw,40px);
+  --max:1120px;
+
+  --glass:linear-gradient(152deg,rgba(255,255,255,.86),rgba(255,255,255,.52));
+  --glass-brd:rgba(255,255,255,.72);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1px 0 rgba(255,255,255,.34);
+  --glass-sh:0 1px 2px rgba(23,23,23,.05), 0 16px 38px rgba(23,23,23,.07);
+
+  --neu-sm:5px 5px 14px rgba(23,23,23,.055), -5px -5px 14px rgba(255,255,255,1);
+  --neu:8px 8px 24px rgba(23,23,23,.07), -8px -8px 24px rgba(255,255,255,1);
+  --neu-in:inset 4px 4px 10px rgba(23,23,23,.06), inset -4px -4px 10px rgba(255,255,255,.95);
+}
+
+html{scroll-padding-top:104px}
+body{background:var(--l0)}
+
+/* ---------- 环境光：给玻璃一点可折射的底 ---------- */
+.ambient{
+  position:fixed;inset:-12% -6%;z-index:0;pointer-events:none;overflow:hidden;
+}
+.ambient .b{
+  position:absolute;border-radius:50%;
+  filter:blur(72px);
+  will-change:transform;
+}
+.ambient .b1{width:46vw;height:46vw;left:-10vw;top:-14vw;background:radial-gradient(circle at 42% 42%,rgba(243,243,243,.8),rgba(243,243,243,0) 68%);animation:drift-a 46s var(--ease) infinite alternate}
+.ambient .b2{width:36vw;height:36vw;right:-8vw;top:14vh;background:radial-gradient(circle at 50% 50%,rgba(240,240,240,.75),rgba(240,240,240,0) 70%);animation:drift-b 58s var(--ease) infinite alternate}
+.ambient .b3{width:54vw;height:54vw;left:20vw;bottom:-26vw;background:radial-gradient(circle at 50% 50%,rgba(246,246,246,.8),rgba(246,246,246,0) 70%);animation:drift-c 72s var(--ease) infinite alternate}
+@keyframes drift-a{to{transform:translate3d(7vw,5vh,0) scale(1.12)}}
+@keyframes drift-b{to{transform:translate3d(-6vw,9vh,0) scale(1.08)}}
+@keyframes drift-c{to{transform:translate3d(5vw,-7vh,0) scale(1.06)}}
+
+#main,.site-foot{position:relative;z-index:1}
+
+/* ---------- 滚动进度 ---------- */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:110;pointer-events:none}
+.scroll-progress i{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,rgba(23,23,23,.30),rgba(23,23,23,.08))}
+
+/* ---------- 顶栏：悬浮玻璃胶囊 ---------- */
+.site-head{
+  z-index:75;
+  background:transparent;border:0;padding-top:10px;
+  transition:transform .7s var(--ease),opacity .45s var(--ease);
+}
+.site-head.is-hidden{transform:translateY(-140%);opacity:0}
+.head-inner{
+  height:58px;
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  border-radius:999px;
+  box-shadow:var(--glass-sh),var(--glass-hi);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  backdrop-filter:blur(22px) saturate(180%);
+  padding:0 12px 0 20px;
+  transition:height .5s var(--ease),box-shadow .5s var(--ease);
+}
+.site-head.is-scrolled .head-inner{height:52px;box-shadow:0 1px 2px rgba(23,23,23,.05),0 24px 54px rgba(23,23,23,.11),var(--glass-hi)}
+.site-head.is-scrolled{border-bottom-color:transparent}
+.brand{font-weight:520}
+.nav a{font-size:13px}
+
+/* ---------- 移动端菜单 ---------- */
+.menu-btn{
+  display:none;position:relative;
+  width:40px;height:40px;border-radius:999px;
+  place-items:center;
+  background:var(--glass);border:1px solid var(--glass-brd);
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  transition:box-shadow .4s var(--ease);
+}
+.menu-btn span{
+  position:absolute;width:16px;height:1.5px;border-radius:2px;background:var(--ink);
+  transition:transform .5s var(--ease),opacity .3s var(--ease);
+}
+.menu-btn span:nth-child(1){transform:translateY(-4px)}
+.menu-btn span:nth-child(2){transform:translateY(4px)}
+.menu-btn.is-open span:nth-child(1){transform:rotate(45deg)}
+.menu-btn.is-open span:nth-child(2){transform:rotate(-45deg)}
+
+.menu-panel{
+  position:fixed;inset:0;z-index:70;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:0 9vw;
+  background:linear-gradient(170deg,rgba(255,255,255,.82),rgba(250,249,246,.72));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);
+  backdrop-filter:blur(30px) saturate(180%);
+  opacity:0;visibility:hidden;
+  transition:opacity .5s var(--ease),visibility .5s var(--ease);
+}
+.menu-panel.is-open{opacity:1;visibility:visible}
+.menu-panel nav{display:flex;flex-direction:column;gap:2px}
+.menu-panel a{
+  display:flex;align-items:baseline;justify-content:space-between;
+  font-size:clamp(2rem,8.6vw,3rem);
+  font-weight:var(--w-display);letter-spacing:-.035em;line-height:1.25;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+  transform:translateY(18px);opacity:0;
+  transition:transform .7s var(--ease),opacity .7s var(--ease),color .3s;
+}
+.menu-panel a small{font-size:11px;font-weight:400;letter-spacing:.08em;color:var(--ink-4)}
+.menu-panel.is-open a{transform:none;opacity:1;transition-delay:calc(var(--i) * 55ms)}
+.menu-panel .menu-foot{margin-top:26px;font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;gap:12px}
+
+/* ---------- Hero ---------- */
+.hero{padding:clamp(104px,12.5vw,156px) 0 clamp(24px,3.2vw,40px)}
+.eyebrow{font-size:12px;margin-bottom:clamp(16px,2.2vw,24px)}
+.hero-title{
+  font-size:clamp(2.5rem,6vw,5rem);
+  line-height:1.02;
+  letter-spacing:-.04em;
+  margin-bottom:clamp(22px,2.8vw,34px);
+}
+.hero-title .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero-title .line > span{display:block;transform:translateY(114%);opacity:0;animation:line-up 1.05s var(--ease) forwards}
+.hero-title .line:nth-child(2) > span{animation-delay:.12s}
+@keyframes line-up{to{transform:none;opacity:1}}
+
+.hero-grid{gap:clamp(20px,3.4vw,48px)}
+.hero-copy{font-size:clamp(15px,1.15vw,17px);line-height:1.85;max-width:58ch}
+.hero-side{gap:10px}
+.text-link{font-size:13.5px;padding-bottom:4px}
+
+.hero-meta{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;border:0;padding:0;
+  margin-top:clamp(28px,3.8vw,48px);
+}
+.hero-meta div{
+  display:flex;flex-direction:column;gap:2px;
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  border-radius:16px;
+  padding:12px 14px;
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+  transition:transform .6s var(--ease),box-shadow .6s var(--ease);
+}
+.hero-meta div:hover{transform:translateY(-2px);box-shadow:var(--neu),var(--glass-hi)}
+.hero-meta dt{font-size:11px}
+.hero-meta dd{font-size:clamp(1.25rem,1.9vw,1.6rem)}
+
+/* ---------- 结构收紧 ---------- */
+.section{padding:clamp(38px,5.2vw,72px) 0}
+.sec-head{margin-bottom:clamp(20px,2.8vw,32px)}
+.sec-title{font-size:clamp(1.22rem,1.9vw,1.5rem)}
+.sec-note{font-size:13.5px;max-width:42ch}
+
+.rows .row-head{grid-template-columns:48px minmax(0,1fr) minmax(0,1.3fr) 30px;padding:17px 0;gap:clamp(14px,2.6vw,28px)}
+.row-title{font-size:clamp(1.02rem,1.65vw,1.28rem)}
+.row-desc{font-size:13.5px;line-height:1.65}
+.row-no{font-size:11.5px}
+.row-icon{width:28px;height:28px;transition:transform .6s var(--ease),background .4s var(--ease),color .4s,box-shadow .4s}
+.row-head:hover .row-icon{box-shadow:var(--neu-sm)}
+.row-pad{padding-bottom:20px}
+.row-pad p{font-size:14px;line-height:1.8}
+.row-links{margin-top:14px}
+
+/* ---------- 比赛 ---------- */
+.robot-grid{gap:clamp(24px,4.2vw,56px)}
+.robot-lead .lead{font-size:clamp(1.5rem,2.6vw,2.15rem);margin-bottom:14px}
+.robot-lead .body{font-size:14px;line-height:1.8;max-width:40ch}
+.robot-facts{margin-top:16px;padding-top:12px;gap:10px;max-width:380px}
+.robot-facts dd{font-size:17px}
+.robot-list li{padding:15px 0;gap:14px}
+.robot-list b{font-size:14.5px}
+.robot-list span{font-size:13px;line-height:1.6}
+
+.big-link{
+  margin-top:22px;padding:20px 22px;
+  border-radius:18px;
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);
+  backdrop-filter:blur(14px) saturate(170%);
+  position:relative;overflow:hidden;
+  transition:transform .6s var(--ease),box-shadow .6s var(--ease),border-color .4s;
+}
+.big-link:hover{background:var(--glass);border-color:rgba(255,255,255,.9);transform:translateY(-2px);box-shadow:var(--neu),var(--glass-hi)}
+
+/* ---------- 原则：字逐亮 ---------- */
+.principles{gap:clamp(26px,3.8vw,44px)}
+.statement{font-size:clamp(1.45rem,2.9vw,2.35rem);line-height:1.3;max-width:22ch}
+.statement small{margin-top:10px;font-size:13px;line-height:1.7;max-width:36ch}
+.statement .w{color:rgba(23,23,23,.16);transition:color .55s var(--ease)}
+.statement.is-lit .w{color:var(--ink)}
+
+/* ---------- 联系 ---------- */
+.contact-block{
+  max-width:none;
+  padding:clamp(20px,2.8vw,30px);
+  border-radius:22px;
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  box-shadow:var(--glass-sh),var(--glass-hi);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);
+  backdrop-filter:blur(16px) saturate(170%);
+}
+.contact-block p{font-size:14.5px;line-height:1.8;max-width:46ch}
+.contact-list{margin-top:16px}
+.contact-list li{padding:11px 0}
+.contact-list .v{font-size:14.5px}
+
+/* ---------- 项目页 ---------- */
+.page-hero{padding:clamp(94px,10.5vw,132px) 0 clamp(18px,2.6vw,28px)}
+.page-title{font-size:clamp(2rem,4.2vw,3.1rem);margin-bottom:12px}
+.page-lede{font-size:15px;line-height:1.8;max-width:56ch}
+.page-meta{
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  border-top:1px solid var(--glass-brd);
+  border-radius:16px;
+  padding:12px 16px;
+  margin-top:20px;
+  max-width:560px;
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+}
+.page-actions{margin-top:18px;gap:10px}
+.psec{padding:clamp(22px,3vw,38px) 0}
+.psec-head{margin-bottom:clamp(14px,2vw,22px)}
+.psec-title{font-size:clamp(1.05rem,1.6vw,1.22rem)}
+
+.feature-list{gap:10px}
+.feature{
+  border:1px solid var(--glass-brd);
+  border-top:1px solid var(--glass-brd);
+  border-radius:14px;
+  padding:14px 16px;
+  background:var(--glass);
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(12px) saturate(160%);
+  backdrop-filter:blur(12px) saturate(160%);
+  transition:transform .55s var(--ease),box-shadow .55s var(--ease);
+}
+.feature:hover{transform:translateY(-2px);box-shadow:var(--neu),var(--glass-hi)}
+.feature b{font-size:14px}
+.feature p{font-size:12.5px;line-height:1.7;margin-top:3px}
+
+.steps{gap:10px}
+.step{
+  border:1px solid var(--glass-brd);
+  border-top:1px solid var(--glass-brd);
+  border-radius:14px;
+  padding:14px 16px;
+  background:var(--glass);
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(12px) saturate(160%);
+  backdrop-filter:blur(12px) saturate(160%);
+}
+.step b{margin-top:4px;font-size:14px}
+.step p{font-size:12.5px}
+
+.specs{
+  border:1px solid var(--glass-brd);
+  border-top:1px solid var(--glass-brd);
+  border-radius:16px;
+  padding:4px 16px;
+  background:var(--glass);
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(12px) saturate(160%);
+  backdrop-filter:blur(12px) saturate(160%);
+  max-width:680px;
+}
+.specs div{padding:10px 0}
+.specs div:last-child{border-bottom:0}
+
+.dl-list{gap:8px;max-width:600px}
+.dl{
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  border-radius:14px;
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+  position:relative;overflow:hidden;
+  transition:transform .55s var(--ease),box-shadow .55s var(--ease),border-color .4s;
+}
+.dl:hover{background:var(--glass);border-color:rgba(255,255,255,.92);transform:translateY(-2px);box-shadow:var(--neu),var(--glass-hi)}
+.dl b{font-size:13.5px}
+.dl small{font-size:11.5px}
+
+.related-list{gap:8px;max-width:720px}
+.related-link{
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  border-radius:14px;
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+  position:relative;overflow:hidden;
+  transition:transform .55s var(--ease),box-shadow .55s var(--ease),border-color .4s;
+}
+.related-link:hover{background:var(--glass);border-color:rgba(255,255,255,.92);transform:translateY(-2px);box-shadow:var(--neu),var(--glass-hi)}
+
+/* 卡密面板 */
+.activate,.keys-widget{
+  padding:clamp(16px,2.4vw,24px);
+  border-radius:18px;
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  box-shadow:var(--glass-sh),var(--glass-hi);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);
+  backdrop-filter:blur(16px) saturate(170%);
+  max-width:720px;
+}
+.activate{padding-top:clamp(16px,2.4vw,24px)}
+.activate .field,.keys-widget .field{background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.9);box-shadow:var(--neu-in)}
+.activate .field:focus,.keys-widget .field:focus{box-shadow:0 0 0 1px rgba(23,23,23,.1),0 0 0 5px rgba(23,23,23,.05),var(--neu-in)}
+
+/* ---------- 按钮 ---------- */
+.btn-primary,.sheet-btn,.copy-btn{
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(12px) saturate(160%);
+  backdrop-filter:blur(12px) saturate(160%);
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease),background .5s var(--ease),border-color .4s;
+}
+.btn-primary:hover,.sheet-btn:hover,.copy-btn:hover{background:var(--glass);border-color:rgba(255,255,255,.95);transform:translateY(-1px);box-shadow:var(--neu),var(--glass-hi)}
+.btn-primary:active,.sheet-btn:active,.copy-btn:active{transform:translateY(0);box-shadow:var(--neu-in)}
+
+/* ---------- 玻璃高光扫过 ---------- */
+.big-link::after,.dl::after,.related-link::after,.feature::after,.step::after{
+  content:"";position:absolute;inset:-30%;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);
+  transform:translateX(-80%) skewX(-10deg);
+  opacity:0;pointer-events:none;
+  transition:transform 1.05s var(--ease),opacity .4s var(--ease);
+}
+.big-link:hover::after,.dl:hover::after,.related-link:hover::after,.feature:hover::after,.step:hover::after{
+  transform:translateX(80%) skewX(-10deg);opacity:1;
+}
+.big-link > *,.dl > *,.related-link > *,.feature > *,.step > *{position:relative;z-index:1}
+
+/* ---------- 指针聚光 ---------- */
+@media (hover:hover) and (pointer:fine){
+  .spot{position:relative;overflow:hidden}
+  .spot::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.9),rgba(255,255,255,0) 72%);
+    opacity:0;transition:opacity .5s var(--ease);
+  }
+  .spot:hover::before{opacity:1}
+  .spot > *{position:relative;z-index:1}
+}
+
+/* ---------- 抽屉 ---------- */
+.scrim{background:rgba(23,23,23,.18);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.sheet-card{
+  background:linear-gradient(172deg,rgba(255,255,255,.94),rgba(251,250,247,.82));
+  -webkit-backdrop-filter:blur(30px) saturate(180%);
+  backdrop-filter:blur(30px) saturate(180%);
+  border:1px solid rgba(255,255,255,.85);
+  border-bottom:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 -24px 60px rgba(23,23,23,.14);
+}
+.sheet-close,.like{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);box-shadow:var(--neu-sm)}
+.sheet-close:hover,.like:hover{background:rgba(255,255,255,.95);box-shadow:var(--neu)}
+.sheet-btn .count{background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(23,23,23,.05)}
+.sheet-filter .field{background:rgba(255,255,255,.8)}
+
+/* ---------- 页脚 ---------- */
+.site-foot{padding:26px 0 38px;font-size:12px}
+.foot-inner{gap:10px}
+
+/* ---------- 进场与滚动揭示 ---------- */
+.js .reveal{
+  opacity:0;transform:translateY(22px);
+  filter:blur(8px);
+  transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);
+}
+.js .reveal.is-in{opacity:1;transform:none;filter:blur(0)}
+
+#projectView:not([hidden]){animation:page-in .65s var(--ease) both}
+@keyframes page-in{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+
+.hero-copy{animation:fade-up .9s .5s var(--ease) both}
+.hero-side{animation:fade-up .9s .62s var(--ease) both}
+.hero-meta{animation:fade-up .9s .74s var(--ease) both}
+@keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 响应式收紧 ---------- */
+@media (max-width:980px){
+  .section{padding:clamp(34px,4.6vw,58px) 0}
+  .hero-meta{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .feature-list{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .hero-title{font-size:clamp(2.4rem,7vw,3.4rem)}
+}
+@media (max-width:720px){
+  .nav{display:none}
+  .menu-btn{display:grid}
+  .site-head{padding-top:8px}
+  .head-inner{height:54px;padding:0 8px 0 16px}
+  .site-head.is-scrolled .head-inner{height:50px}
+  .hero{padding:clamp(94px,22vw,120px) 0 22px}
+  .hero-title{font-size:clamp(2.3rem,10.2vw,3rem);line-height:1.05}
+  .hero-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:24px}
+  .hero-meta div{padding:11px 12px;border-radius:14px}
+  .section{padding:32px 0}
+  .sec-head{grid-template-columns:32px minmax(0,1fr);gap:12px;margin-bottom:18px}
+  .sec-note{grid-column:2/3;margin-top:2px}
+  .rows .row-head{grid-template-columns:32px minmax(0,1fr) 28px;padding:15px 0}
+  .row-desc{grid-column:2/3;font-size:13px;margin-top:2px}
+  .row-icon{grid-row:1/3;grid-column:3/4}
+  .row-pad{padding-left:44px;padding-bottom:18px}
+  .robot-facts{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
+  .big-link{padding:18px 18px;border-radius:16px}
+  .statement{font-size:clamp(1.35rem,6.2vw,1.9rem);max-width:none}
+  .statement:nth-child(2){margin-left:0;text-align:left}
+  .statement:nth-child(2) small{margin-left:0}
+  .contact-block{padding:18px;border-radius:18px}
+  .page-hero{padding:clamp(88px,20vw,110px) 0 16px}
+  .page-meta{grid-template-columns:1fr 1fr;padding:11px 14px}
+  .psec{padding:22px 0}
+  .feature,.step{padding:13px 14px}
+  .sheet-head,.sheet-filter,.sheet-body,.sheet-foot{padding-left:16px;padding-right:16px}
+  .sheet-card{border-radius:24px 24px 0 0}
+  .site-foot{padding:22px 0 30px}
+  .foot-inner{font-size:11.5px}
+}
+@media (max-width:420px){
+  .hero-title{font-size:clamp(2.05rem,10.8vw,2.6rem)}
+  .ext{display:none}
+  .hero-copy{font-size:14.5px}
+  .item{grid-template-columns:28px minmax(0,1fr) 34px 20px}
+  .item-lic{display:none}
+  .hero-meta dt{font-size:10.5px}
+  .hero-meta dd{font-size:1.2rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .ambient .b{animation:none}
+  .hero-title .line > span{animation:none;transform:none;opacity:1}
+  .hero-copy,.hero-side,.hero-meta{animation:none}
+  #projectView:not([hidden]){animation:none}
+  .js .reveal{opacity:1;transform:none;filter:none}
+  .scroll-progress{display:none}
+}
+
+/* ---------- V2.1 修正：胶囊宽度 / 环境光边缘 / 软件列表玻璃卡 ---------- */
+.ambient .b1{background:radial-gradient(circle at 40% 40%,rgba(242,242,242,.85),rgba(242,242,242,0) 58%)}
+.ambient .b2{background:radial-gradient(circle at 50% 50%,rgba(244,244,244,.8),rgba(244,244,244,0) 58%);animation-name:drift-b2}
+.ambient .b3{background:radial-gradient(circle at 50% 50%,rgba(246,246,246,.8),rgba(246,246,246,0) 60%)}
+.ambient .b{filter:blur(88px)}
+@keyframes drift-b2{to{transform:translate3d(-5vw,8vh,0) scale(1.1)}}
+
+.head-inner{
+  width:calc(100% - 2 * var(--pad));
+  max-width:calc(var(--max) - 2 * var(--pad));
+  margin-inline:auto;
+}
+.site-head{padding-top:12px}
+.site-head.is-scrolled{padding-top:8px}
+
+.scrim{background:rgba(23,23,23,.14);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+
+.rows{
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  border-radius:22px;
+  padding:2px 22px;
+  box-shadow:var(--glass-sh),var(--glass-hi);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);
+  backdrop-filter:blur(16px) saturate(170%);
+}
+.rows .row:last-child{border-bottom:0}
+.rows .row-head{padding:16px 0}
+.rows .row-pad{padding-left:calc(48px + clamp(14px,2.6vw,28px))}
+
+/* 展开时行内玻璃底部 */
+.row.is-open .row-head .row-icon{transform:rotate(45deg) scale(.92)}
+
+/* 段首编号：细线生长 */
+.sec-no{padding-right:0}
+
+@media (max-width:720px){
+  .site-head{padding-top:8px}
+  .head-inner{width:calc(100% - 2 * var(--pad));max-width:none}
+  .rows{padding:2px 14px;border-radius:18px}
+  .rows .row-head{padding:15px 0}
+  .rows .row-pad{padding-left:44px}
+  .menu-panel a{font-size:clamp(1.9rem,8vw,2.6rem)}
+}
+
+/* ---------- V2.2 细节 ---------- */
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  width:auto;
+  padding:6px 12px;
+  border-radius:999px;
+  background:var(--glass);
+  border:1px solid var(--glass-brd);
+  box-shadow:var(--neu-sm),var(--glass-hi);
+  -webkit-backdrop-filter:blur(10px) saturate(160%);
+  backdrop-filter:blur(10px) saturate(160%);
+  font-size:11.5px;letter-spacing:.06em;color:var(--ink-2);
+  margin-bottom:clamp(16px,2.2vw,24px);
+}
+.eyebrow::before{
+  content:"";width:5px;height:5px;border-radius:50%;
+  background:var(--ink-3);
+  box-shadow:0 0 0 3px rgba(23,23,23,.05);
+  animation:dot-breathe 3.4s ease-in-out infinite;
+}
+@keyframes dot-breathe{50%{opacity:.3;transform:scale(.75)}}
+
+.head-inner{position:relative;overflow:hidden}
+.head-inner::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.55) 48%,transparent 62%);
+  transform:translateX(-130%);
+  animation:head-sheen 12s var(--ease) infinite;
+}
+@keyframes head-sheen{0%,84%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+
+.sheet-btn{
+  background:rgba(255,255,255,.5);
+  box-shadow:inset 0 0 0 1px rgba(23,23,23,.06);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.sheet-btn:hover{background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(23,23,23,.1),var(--neu-sm)}
+
+/* 移动端：少一点糊，少一点负担 */
+@media (max-width:720px){
+  .ambient .b{filter:blur(52px);animation:none}
+  .head-inner,.rows,.contact-block,.feature,.step,.dl,.related-link,.page-meta,.big-link,.activate,.keys-widget,.hero-meta div,.menu-btn,.menu-panel{
+    -webkit-backdrop-filter:blur(12px) saturate(150%);
+    backdrop-filter:blur(12px) saturate(150%);
+  }
+  .head-inner::after{animation-duration:16s}
+  .eyebrow{font-size:11px;padding:5px 11px}
+  .page-hero{padding-top:clamp(84px,20vw,104px)}
+  .page-title{font-size:clamp(1.9rem,8.2vw,2.6rem)}
+}
+@media (max-width:380px){
+  .brand{letter-spacing:.14em;font-size:12px}
+  .sheet-btn{padding:7px 10px;gap:6px}
+  .sheet-btn .count{padding:1px 5px}
+}
+
+
+/* ---------- V2.3 让玻璃与拟态在白底上真的看得见 ---------- */
+body{
+  background:#ffffff;
+}
+.hero-meta div{
+  background:linear-gradient(145deg,#ffffff,#fafafa);
+  box-shadow:7px 7px 18px rgba(23,23,23,.075), -7px -7px 18px #ffffff, inset 0 1px 0 #ffffff;
+}
+.rows,.contact-block,.feature,.step,.dl,.related-link,.page-meta,.big-link,.activate,.keys-widget{
+  background:linear-gradient(152deg,rgba(255,255,255,.92),rgba(255,255,255,.6));
+}
+.head-inner{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.66))}
+.sheet-card{background:linear-gradient(172deg,rgba(255,255,255,.96),rgba(255,255,255,.9))}
+.hero{position:relative}
+.hero::before{
+  content:"";position:absolute;left:50%;top:8%;width:70vw;height:46vw;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(244,244,244,.5),rgba(244,244,244,0) 72%);
+  filter:blur(40px);pointer-events:none;z-index:-1;
+}
+
+
+/* 纯白：去掉环境光与暖色底 */
+.ambient{display:none !important}
+.hero::before{display:none !important}
+body{background:#ffffff !important}
+
+
+/* 去蓝选中 / 纯白 */
+html{-webkit-tap-highlight-color:transparent}
+a,button,.nav,.brand,.sheet-btn,.copy-btn,.btn-primary,.menu-btn,.like,.row-head,.item,.hero-meta div,.big-link,.dl,.related-link,.feature,.step,.sec-head{
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;user-select:none;
+}
+::selection{background:rgba(23,23,23,.14);color:var(--ink)}
+
+
+/* 我的世界服务器 */
+.server-addr{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;
+  padding:clamp(16px,2.4vw,22px);
+  border-radius:18px;
+  background:linear-gradient(152deg,rgba(255,255,255,.92),rgba(255,255,255,.6));
+  border:1px solid var(--glass-brd);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),inset 0 1px 0 #fff,0 1px 2px rgba(23,23,23,.05),0 16px 36px rgba(23,23,23,.06);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+}
+.server-addr code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:clamp(1.1rem,2.2vw,1.5rem);letter-spacing:.01em}
+.server-addr .addr-meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--ink-3)}
+.server-status{
+  margin-top:10px;padding:clamp(16px,2.4vw,22px);
+  border-radius:18px;
+  background:linear-gradient(152deg,rgba(255,255,255,.92),rgba(255,255,255,.6));
+  border:1px solid var(--glass-brd);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),inset 0 1px 0 #fff,0 1px 2px rgba(23,23,23,.05),0 16px 36px rgba(23,23,23,.06);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+}
+.server-status__head{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.server-status__head b{font-weight:var(--w-head)}
+.server-status .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-4);flex:none}
+.server-status.is-online .dot{background:var(--ink);box-shadow:0 0 0 3px rgba(23,23,23,.08);animation:dot-breathe 2.6s ease-in-out infinite}
+.server-status.is-offline .dot{background:transparent;border:1px solid var(--ink-4)}
+.server-status.is-loading .dot{animation:act-pulse 1s infinite}
+.server-status .refresh{margin-left:auto;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line-2);padding:1px 0}
+.server-status .refresh:hover{color:var(--ink);border-color:var(--ink)}
+.server-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.server-meta dt{font-size:11px;color:var(--ink-3)}
+.server-meta dd{margin:2px 0 0;font-size:14px;font-weight:var(--w-head);font-variant-numeric:tabular-nums}
+.server-motd{margin:12px 0 0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+@media (max-width:720px){
+  .server-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .server-addr{flex-direction:column;align-items:flex-start}
+}
+
+
+/* 我的世界服务器：首页醒目深色面板 */
+.server-panel{
+  position:relative;overflow:hidden;
+  border-radius:24px;
+  background:#171717;
+  color:#f5f5f2;
+  padding:clamp(22px,3.2vw,38px);
+  box-shadow:0 30px 70px rgba(23,23,23,.22), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.server-panel::after{
+  content:"";position:absolute;right:-34px;top:-34px;width:260px;height:260px;pointer-events:none;opacity:.55;
+  background-image:
+    linear-gradient(45deg,rgba(255,255,255,.07) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.07) 75%),
+    linear-gradient(45deg,rgba(255,255,255,.07) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.07) 75%);
+  background-size:32px 32px;
+  background-position:0 0,16px 16px;
+}
+.server-panel__top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:11.5px;letter-spacing:.06em;color:rgba(255,255,255,.55)}
+.server-live{display:inline-flex;align-items:center;gap:8px;color:#fff}
+.server-live i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.14);animation:server-pulse 2.4s var(--ease) infinite}
+.server-panel.is-offline .server-live i{background:transparent;border:1px solid rgba(255,255,255,.5);box-shadow:none;animation:none}
+.server-live b{font-weight:500}
+.server-live span{color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
+.server-address{
+  margin:clamp(18px,3vw,30px) 0 clamp(18px,3vw,26px);
+  font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono","Courier New",monospace;
+  font-size:clamp(2.3rem,6.6vw,5.4rem);
+  line-height:.95;letter-spacing:-.03em;color:#fff;
+}
+.server-panel__bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.server-motto{margin:0;font-size:13.5px;line-height:1.7;color:rgba(255,255,255,.58);max-width:46ch}
+.server-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.server-copy{background:#fff;color:#171717;border-radius:999px;padding:10px 18px;font-size:13px;font-weight:500;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.server-copy:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.server-go{font-size:13px;color:#fff;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:3px}
+.server-go:hover{border-color:#fff}
+@keyframes server-pulse{50%{opacity:.35;transform:scale(.8)}}
+.server-panel.is-offline{background:#1b1b1b}
+@media (max-width:720px){
+  .server-panel{border-radius:20px;padding:20px}
+  .server-panel__top{font-size:10.5px;gap:10px}
+  .server-panel__bottom{align-items:flex-start}
+  .server-address{font-size:clamp(2.1rem,9.4vw,2.8rem)}
+  .server-panel::after{width:170px;height:170px;background-size:26px 26px}
+}
+/* 服务器页地址卡也做成深色 */
+.server-addr{background:#171717;color:#f5f5f2;border-color:rgba(255,255,255,.08);
+  box-shadow:0 20px 44px rgba(23,23,23,.18), inset 0 1px 0 rgba(255,255,255,.12)}
+.server-addr code{color:#fff}
+.server-addr .addr-meta{color:rgba(255,255,255,.58)}
+
 </style>
+
 </head>
 <body>
+<div class="ambient" aria-hidden="true"><i class="b b1"></i><i class="b b2"></i><i class="b b3"></i></div>
+<div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
 <a class="skip" href="#main">跳到主要内容</a>
 
 <header class="site-head" id="siteHead">
@@ -756,6 +1445,7 @@ textarea.field{min-height:150px;resize:vertical}
 
     <nav class="nav" aria-label="主导航">
       <a href="#software">软件</a>
+      <a href="#/server">服务器</a>
       <a href="#robotics">比赛</a>
       <a href="#principles">原则</a>
       <a href="#contact">联系</a>
@@ -768,21 +1458,39 @@ textarea.field{min-height:150px;resize:vertical}
       </a>
       <button class="sheet-btn" id="openSheet" type="button" aria-haspopup="dialog" aria-controls="sheet">
         全部项目
-        <span class="count tnum" id="projectCount">13</span>
+        <span class="count tnum" id="projectCount">9</span>
+      </button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="打开菜单">
+        <span></span><span></span>
       </button>
     </div>
   </div>
 </header>
+
+<nav class="menu-panel" id="menuPanel" aria-label="移动端导航" aria-hidden="true">
+  <div>
+    <a href="#software" style="--i:0">软件 <small>01</small></a>
+    <a href="#/server" style="--i:1">服务器 <small>02</small></a>
+    <a href="#robotics" style="--i:2">比赛 <small>03</small></a>
+    <a href="#principles" style="--i:3">原则 <small>04</small></a>
+    <a href="#contact" style="--i:4">联系 <small>05</small></a>
+    <a href="https://tlbs.top" target="_blank" rel="noopener" style="--i:5">tlbs.top <small>↗</small></a>
+  </div>
+  <div class="menu-foot"><span>TL STUDIO · 2026</span><span>免费也能用，好用才付费</span></div>
+</nav>
 
 <main id="main">
 <div id="homeView">
   <section class="hero" id="top">
     <div class="shell">
       <p class="eyebrow">独立软件工作室 · 广西南宁</p>
-      <h1 class="hero-title">免费也能用，<br>好用才付费。</h1>
+      <h1 class="hero-title">
+        <span class="line"><span>免费也能用，</span></span>
+        <span class="line"><span>好用才付费。</span></span>
+      </h1>
 
       <div class="hero-grid">
-        <p class="hero-copy" data-stream>十三个能直接用的软件，还有我们自己办的辣条杯。软件都在这页，比赛在 tlbs.top。</p>
+        <p class="hero-copy" data-stream>九个能直接用的软件，还有我们自己办的辣条杯。软件都在这页，比赛在 tlbs.top。</p>
         <div class="hero-side">
           <a class="text-link" href="#software">
             看我们做什么
@@ -796,8 +1504,8 @@ textarea.field{min-height:150px;resize:vertical}
       </div>
 
       <dl class="hero-meta">
-        <div><dt>工具与产品</dt><dd class="tnum">13</dd></div>
-        <div><dt>团队成员</dt><dd class="tnum">5</dd></div>
+        <div><dt>工具与产品</dt><dd class="tnum">9</dd></div>
+        <div><dt>团队成员</dt><dd class="tnum">6</dd></div>
         <div><dt>自办赛事</dt><dd class="tnum">1</dd></div>
         <div><dt>在线响应</dt><dd class="tnum">24h</dd></div>
       </dl>
@@ -809,7 +1517,7 @@ textarea.field{min-height:150px;resize:vertical}
       <header class="sec-head">
         <span class="sec-no tnum">01</span>
         <h2 class="sec-title">软件</h2>
-        <p class="sec-note">四类，十三个工具。本地运行、不上传文件、没有广告。</p>
+        <p class="sec-note">四类，九个工具。本地运行、不上传文件、没有广告。</p>
       </header>
 
       <div class="rows">
@@ -817,7 +1525,7 @@ textarea.field{min-height:150px;resize:vertical}
           <button class="row-head" type="button" aria-expanded="false" aria-controls="body-audio">
             <span class="row-no tnum">01</span>
             <span class="row-title">AI 音频分离</span>
-            <span class="row-desc">免费干声、VIP、VIPPRO、内测版、每日免费卡密</span>
+            <span class="row-desc">免费干声、VIP、VIPPRO、内测版</span>
             <span class="row-icon" aria-hidden="true">
               <svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
             </span>
@@ -830,9 +1538,9 @@ textarea.field{min-height:150px;resize:vertical}
                   <a href="#/p/music">TL 免费干声</a>
                   <a href="#/p/vip">干声分离器 VIP</a>
                   <a href="#/p/vippro">VIPPRO 旗舰</a>
-                  <a href="#/p/keys">每日免费卡密</a>
                   <a href="#/p/beta">TL 内测版</a>
                 </div>
+                <p class="row-note">还没有卡密？<a href="#/free">领今日免费卡 →</a></p>
               </div>
             </div>
           </div>
@@ -842,7 +1550,7 @@ textarea.field{min-height:150px;resize:vertical}
           <button class="row-head" type="button" aria-expanded="false" aria-controls="body-mc">
             <span class="row-no tnum">02</span>
             <span class="row-title">我的世界</span>
-            <span class="row-desc">外星人音效插件、魔盒启动器、零点防线</span>
+            <span class="row-desc">外星人音效插件、魔盒启动器、服务器 tlstudio.top</span>
             <span class="row-icon" aria-hidden="true">
               <svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
             </span>
@@ -854,7 +1562,7 @@ textarea.field{min-height:150px;resize:vertical}
                 <div class="row-links">
                   <a href="#/p/alien">TL 外星人</a>
                   <a href="#/p/magicbox">TL-MAGIXBOX 魔盒</a>
-                  <a href="#/p/zero">零点防线</a>
+                  <a href="#/server">我的世界服务器</a>
                 </div>
               </div>
             </div>
@@ -865,7 +1573,7 @@ textarea.field{min-height:150px;resize:vertical}
           <button class="row-head" type="button" aria-expanded="false" aria-controls="body-android">
             <span class="row-no tnum">03</span>
             <span class="row-title">安卓工具</span>
-            <span class="row-desc">一键 APK 安装器、手机回收检测器、早读打卡 PRO</span>
+            <span class="row-desc">手机回收检测器、早读打卡 PRO</span>
             <span class="row-icon" aria-hidden="true">
               <svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
             </span>
@@ -873,12 +1581,10 @@ textarea.field{min-height:150px;resize:vertical}
           <div class="row-body" id="body-android">
             <div class="row-body-in">
               <div class="row-pad">
-                <p>手机上直接完成的装机与检测：批量安装 APK 不用 Root；回收前把型号、配置、成色和估价过一遍。</p>
+                <p>手机上直接完成的检测：回收前把型号、配置、成色和估价过一遍；早读打卡也在这里。</p>
                 <div class="row-links">
-                  <a href="#/p/apk">一键 APK 安装器</a>
                   <a href="#/p/shouji">手机回收检测器</a>
                   <a href="#/p/zaodu">早读打卡 PRO</a>
-                  <a href="#/p/score">比赛积分器</a>
                 </div>
               </div>
             </div>
@@ -909,10 +1615,35 @@ textarea.field{min-height:150px;resize:vertical}
     </div>
   </section>
 
-  <section class="section" id="robotics">
+  <section class="section section--server" id="server">
     <div class="shell">
       <header class="sec-head">
         <span class="sec-no tnum">02</span>
+        <h2 class="sec-title">服务器</h2>
+        <p class="sec-note">我的世界 · 星河IT 1.21.11 生电服。地址 tlstudio.top，SRV 已配置，不用填端口。</p>
+      </header>
+
+      <div class="server-panel reveal" id="serverPanel">
+        <div class="server-panel__top">
+          <span class="server-live"><i></i><b id="srvHomeState">连接中</b><span id="srvHomePlayers">— / 20</span></span>
+          <span class="server-version">JAVA 1.21.11 · PAPER</span>
+        </div>
+        <p class="server-address">tlstudio.top</p>
+        <div class="server-panel__bottom">
+          <p class="server-motto">星河IT · 高版本生电服，完整原版特性。复制地址，多人游戏里添加就能进。</p>
+          <div class="server-actions">
+            <button class="server-copy" type="button" data-copy-server>复制服务器地址</button>
+            <a class="server-go" href="#/server">服务器详情 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="robotics">
+    <div class="shell">
+      <header class="sec-head">
+        <span class="sec-no tnum">03</span>
         <h2 class="sec-title">比赛</h2>
         <p class="sec-note">2026—2027 辣条杯「天外来物」主题赛，我们自己办、自己写规则。</p>
       </header>
@@ -946,7 +1677,7 @@ textarea.field{min-height:150px;resize:vertical}
   <section class="section" id="principles">
     <div class="shell">
       <header class="sec-head">
-        <span class="sec-no tnum">03</span>
+        <span class="sec-no tnum">04</span>
         <h2 class="sec-title">原则</h2>
         <p class="sec-note">三条，写在前面。</p>
       </header>
@@ -962,7 +1693,7 @@ textarea.field{min-height:150px;resize:vertical}
   <section class="section" id="contact">
     <div class="shell">
       <header class="sec-head">
-        <span class="sec-no tnum">04</span>
+        <span class="sec-no tnum">05</span>
         <h2 class="sec-title">联系</h2>
         <p class="sec-note">工具问题、会员开通、赛事咨询，直接加微信。工作日内通常 24 小时内回复。</p>
       </header>
@@ -1000,18 +1731,21 @@ textarea.field{min-height:150px;resize:vertical}
     </div>
   </section>
 
+
+</div>
+<div id="projectView" hidden></div>
   <footer class="site-foot">
     <div class="shell foot-inner">
       <span>© 2026 TL 工作室 · 免费也能用，好用才付费</span>
       <div class="foot-links">
         <a href="/zanzhu/">赞助</a>
+        <a href="#/free">免费卡密</a>
+        <a href="#/server">服务器</a>
         <a href="https://tlbs.top" target="_blank" rel="noopener">tlbs.top</a>
         <a href="https://tldoublerstudio.cn" target="_blank" rel="noopener">tldoublerstudio.cn</a>
       </div>
     </div>
   </footer>
-</div>
-<div id="projectView" hidden></div>
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -1034,7 +1768,7 @@ textarea.field{min-height:150px;resize:vertical}
     <div class="sheet-body" id="sheetBody"></div>
 
     <div class="sheet-foot">
-      <span>共 <span class="tnum" id="sheetCount">13</span> 个项目</span>
+      <span>共 <span class="tnum" id="sheetCount">9</span> 个项目</span>
       <span>TL STUDIO</span>
     </div>
   </div>
@@ -1054,15 +1788,24 @@ textarea.field{min-height:150px;resize:vertical}
      点赞 380/18（ζ≈0.46，微弹） */
   function springTo(o) {
     var x = o.from, v = o.velocity || 0;
+    if (v > 6000) v = 6000;
+    if (v < -6000) v = -6000;
     var last = performance.now();
     var raf = 0;
+    var STEP = 1 / 120;
     if (o.onUpdate) o.onUpdate(x, v);
     function frame(now) {
-      var dt = Math.min((now - last) / 1000, 1 / 30);
+      var elapsed = (now - last) / 1000;
       last = now;
-      var a = -o.stiffness * (x - o.to) - o.damping * v;
-      v += a * dt;
-      x += v * dt;
+      if (!(elapsed > 0)) { raf = requestAnimationFrame(frame); return; }
+      elapsed = Math.min(elapsed, 0.05);
+      while (elapsed > 0) {
+        var dt = Math.min(STEP, elapsed);
+        elapsed -= dt;
+        var a = -o.stiffness * (x - o.to) - o.damping * v;
+        v += a * dt;
+        x += v * dt;
+      }
       if (o.onUpdate) o.onUpdate(x, v);
       if (Math.abs(v) < 0.06 && Math.abs(x - o.to) < 0.2) {
         if (o.onUpdate) o.onUpdate(o.to, 0);
@@ -1074,7 +1817,6 @@ textarea.field{min-height:150px;resize:vertical}
     raf = requestAnimationFrame(frame);
     return function () { cancelAnimationFrame(raf); };
   }
-
   /* ---------------------------------------------------------- header */
   var head = $("#siteHead");
   function onScroll() {
@@ -1214,7 +1956,7 @@ textarea.field{min-height:150px;resize:vertical}
     steps: [["下载安装包", "从网盘下载 Windows 或安卓安装包，解压即用。"], ["拖入音频", "支持 MP3 / WAV / FLAC，单曲或整张专辑都可以。"], ["开始分离", "选择输出目录，等待本地渲染完成。"]],
     specs: [["模型", "HTDemucs v4.1"], ["输出", "4 条独立音轨"], ["输入", "MP3 · WAV · FLAC"], ["输出格式", "WAV 44.1kHz"], ["网络", "无需联网，纯本地"]],
     downloads: [{ name: "123 云盘", note: "点击前往下载 · 无需登录", url: "https://4000126973.share.123pan.cn/123pan/jl9UMh-xaduv" }],
-    related: ["vip", "vippro", "keys"]
+    related: ["vip", "vippro", "beta"]
   },
   {
     id: "vip", no: "02", name: "干声分离器 VIP", en: "Separator VIP", cat: "音频", plat: "Windows", lic: "卡密",
@@ -1225,7 +1967,7 @@ textarea.field{min-height:150px;resize:vertical}
     steps: [["获取卡密", "微信购买，或先在每日免费卡密页领当日免费卡。"], ["验证激活", "输入卡密，服务端验证后绑定当前设备。"], ["下载安装", "验证成功即可获取安装包。"]],
     specs: [["模型", "HTDemucs v4.1（含 6s）"], ["输出", "4 轨 + 2 轨细分离"], ["输出格式", "WAV / MP3"], ["授权", "卡密 · 一卡一机"], ["网络", "验证需联网"]],
     downloads: [],
-    related: ["music", "vippro", "keys"]
+    related: ["music", "vippro", "beta"]
   },
   {
     id: "vippro", no: "03", name: "干声分离器 VIPPRO", en: "Separator VIPPRO", cat: "音频", plat: "Windows", lic: "卡密",
@@ -1247,21 +1989,10 @@ textarea.field{min-height:150px;resize:vertical}
     steps: [["登记", "通过 QQ 号登记内测资格。"], ["获取内测包", "登记后解锁网盘下载。"], ["反馈", "问题直接反馈给开发团队。"]],
     specs: [["模型", "HTDemucs v4.1+"], ["速度", "较正式版 +40%"], ["名额", "限量招募"], ["平台", "Windows"]],
     downloads: [],
-    related: ["music", "vip", "keys"]
+    related: ["music", "vip", "beta"]
   },
   {
-    id: "keys", no: "05", name: "每日免费卡密", en: "Daily Free Keys", cat: "音频", plat: "网页", lic: "免费",
-    ver: "每日 5 张", meta: "音频 · 网页",
-    lede: "每天 5 张免费激活卡，与付费卡同等权限，先到先得，一卡一机，次日 0 点作废。",
-    official: "https://tlstudio.cn/free/",
-    features: [["每日 5 张", "按中国时区每天 0 点刷新。"], ["同等权限", "免费卡与付费卡解锁相同功能。"], ["一卡一机", "与当前设备绑定。"], ["当日有效", "次日 0 点自动作废。"]],
-    steps: [["复制卡密", "在本页「今日卡密」里复制任意一张。"], ["去激活", "到 VIP 页输入卡密。"], ["开始使用", "验证成功后下载安装。"]],
-    specs: [["数量", "每天 5 张"], ["有效期", "当日有效"], ["刷新", "UTC+8 每日 0 点"], ["授权", "一卡一机"]],
-    downloads: [],
-    related: ["vip", "music", "beta"]
-  },
-  {
-    id: "alien", no: "06", name: "TL 外星人", en: "TL Alien", cat: "游戏", plat: "Windows", lic: "免费",
+    id: "alien", no: "05", name: "TL 外星人", en: "TL Alien", cat: "游戏", plat: "Windows", lic: "免费",
     ver: "v2.1", meta: "游戏 · Windows",
     lede: "我的世界音效插件，以 MOD 形式接入游戏，一键开启。免费、离线、防封号、防踢，稳定易用。",
     official: "https://tlstudio.cn/alien/",
@@ -1273,10 +2004,10 @@ textarea.field{min-height:150px;resize:vertical}
       { name: "夸克网盘", note: "TL 外星人 v2.1", url: "https://pan.quark.cn/s/e74b66c66718" },
       { name: "迅雷网盘", note: "提取码 rmm6", url: "https://pan.xunlei.com/s/VP--4xEv2pX0zuT8O6KVW1hAA1?pwd=rmm6#" }
     ],
-    related: ["magicbox", "zero", "music"]
+    related: ["magicbox", "browser", "music"]
   },
   {
-    id: "magicbox", no: "07", name: "TL-MAGIXBOX 魔盒", en: "MagicBox", cat: "游戏", plat: "Windows", lic: "免费",
+    id: "magicbox", no: "06", name: "TL-MAGIXBOX 魔盒", en: "MagicBox", cat: "游戏", plat: "Windows", lic: "免费",
     ver: "v0.1.0", meta: "游戏 · Windows",
     lede: "我的世界启动器：模组中心、整合包、一键联机、自动装 Java。完全免费，离线畅玩。",
     official: "https://tlstudio.cn/magicbox/",
@@ -1287,36 +2018,11 @@ textarea.field{min-height:150px;resize:vertical}
       { name: "123 云盘", note: "国内直连 · 打开页面即可下载", url: "https://4000126973.share.123pan.cn/123pan/jl9UMh-x2kUv?pwd=mnL4#" },
       { name: "夸克网盘", note: "备用链路 · 同一个安装包", url: "https://pan.quark.cn/s/f2d5c4db34b9" }
     ],
-    related: ["alien", "zero", "score"]
+    related: ["alien", "browser", "shouji"]
   },
+
   {
-    id: "zero", no: "08", name: "零点防线", en: "Zero Hour", cat: "游戏", plat: "网页", lic: "免费",
-    ver: "网页版", meta: "游戏 · 网页",
-    lede: "TL 自研的俯视角射击小游戏：双模式、军械库与云端存档，点开即玩，不占安装包。",
-    official: "https://tlstudio.cn/",
-    features: [["双模式", "有限与无限两种玩法。"], ["军械库", "按关卡选择配装。"], ["云端存档", "进度不跟着一台设备走。"], ["即点即玩", "浏览器直接运行。"]],
-    steps: [["打开游戏", "进入零点防线。"], ["选择模式", "有限或无限。"], ["开始行动", "守住最后一道防线。"]],
-    specs: [["类型", "俯视角射击"], ["运行", "浏览器"], ["存档", "云端"], ["授权", "免费"]],
-    downloads: [],
-    related: ["magicbox", "alien", "score"]
-  },
-  {
-    id: "apk", no: "09", name: "一键 APK 安装器", en: "APK Installer", cat: "工具", plat: "Android", lic: "免费",
-    ver: "v1.0", meta: "工具 · Android",
-    lede: "安卓应用一键安装、批量安装，自动识别安装包，无需 Root。",
-    official: "https://tlstudio.cn/apk/",
-    features: [["一键安装", "选中 APK 点一下就装。"], ["批量安装", "多个 APK 一起装，换机省时。"], ["安全检测", "安装前自动检测。"], ["无需 Root", "普通权限即可使用。"]],
-    steps: [["下载安装", "选择任一网盘获取安装包。"], ["选择文件", "自动扫描手机里的 APK。"], ["一键安装", "支持批量安装。"]],
-    specs: [["平台", "Android 5.0+"], ["格式", "APK / XAPK / APKS"], ["Root", "不需要"], ["网络", "本地运行"]],
-    downloads: [
-      { name: "百度网盘", note: "安卓安装包", url: "https://pan.baidu.com/s/5pQBEMNmHL6dBjCq98TnHnA" },
-      { name: "夸克网盘", note: "安卓安装包", url: "https://pan.quark.cn/s/e3534ce5ac48" },
-      { name: "迅雷网盘", note: "提取码 ikrh", url: "https://pan.xunlei.com/s/VP-KPgf3CatTHv8QfM1NuWbqA1?pwd=ikrh#" }
-    ],
-    related: ["shouji", "zaodu", "music"]
-  },
-  {
-    id: "browser", no: "10", name: "TL 安全浏览器", en: "TL Browser", cat: "工具", plat: "Windows", lic: "免费",
+    id: "browser", no: "07", name: "TL 安全浏览器", en: "TL Browser", cat: "工具", plat: "Windows", lic: "免费",
     ver: "v1.1.10", meta: "工具 · Windows",
     lede: "单文件浏览器：115+ 广告拦截规则、主页守护、下载中心与双站对照。49.7 MB，免安装。",
     official: "https://tlstudio.cn/llq/",
@@ -1327,25 +2033,11 @@ textarea.field{min-height:150px;resize:vertical}
       { name: "蓝奏云", note: "国内直连 · 提取码 tlzz", url: "https://wwasp.lanzoul.com/b01d7a80bc" },
       { name: "GitHub Releases", note: "海外 / 可访问 GitHub", url: "https://github.com/tlstudio-zhuanye/TLBrowser/releases/download/v1.1.10/TLBrowser.exe" }
     ],
-    related: ["apk", "score", "magicbox"]
+    related: ["shouji", "zaodu", "magicbox"]
   },
+
   {
-    id: "score", no: "11", name: "比赛积分器", en: "Scoreboard", cat: "工具", plat: "Windows / Android", lic: "免费",
-    ver: "v1.0", meta: "工具 · Windows",
-    lede: "现场计分、自动排名、正倒计时；数据保存在本机浏览器，刷新不丢。",
-    official: "https://tlstudio.cn/score/",
-    features: [["一键加减分", "+1 / +5 / -1 快捷按钮。"], ["实时排名", "分数变化即刻重排。"], ["精准计时", "正计时 / 倒计时。"], ["本地保存", "刷新页面不丢失。"]],
-    steps: [["打开", "网页直接可用。"], ["添加选手", "或载入示例。"], ["开始计分", "现场直接用。"]],
-    specs: [["数据", "浏览器 localStorage"], ["选手", "不限"], ["网络", "无需联网"], ["平台", "Windows / Android"]],
-    downloads: [
-      { name: "百度网盘", note: "Windows / Android", url: "https://pan.baidu.com/s/5lKmjESfrda20PihMqznmfQ" },
-      { name: "夸克网盘", note: "Windows / Android", url: "https://pan.quark.cn/s/75c4527eb2a3" },
-      { name: "迅雷网盘", note: "提取码 9bk2", url: "https://pan.xunlei.com/s/VP-FNzObCnf60uJtrMJgbh7MA1?pwd=9bk2#" }
-    ],
-    related: ["browser", "shouji", "zero"]
-  },
-  {
-    id: "shouji", no: "12", name: "手机回收检测器", en: "Phone Checker", cat: "工具", plat: "Android", lic: "免费",
+    id: "shouji", no: "08", name: "手机回收检测器", en: "Phone Checker", cat: "工具", plat: "Android", lic: "免费",
     ver: "v1.0", meta: "工具 · Android",
     lede: "回收前检测手机型号、配置与成色，并根据结果给出回收估价，心里有数再出手。",
     official: "https://tlstudio.cn/shouji/",
@@ -1357,10 +2049,10 @@ textarea.field{min-height:150px;resize:vertical}
       { name: "夸克网盘", note: "安卓安装包", url: "https://pan.quark.cn/s/636a82d6958f?pwd=GX3n" },
       { name: "迅雷网盘", note: "提取码 2by9", url: "https://pan.xunlei.com/s/VP-AlHZ8CY1kXWSTuwTvbOlMA1?pwd=2by9#" }
     ],
-    related: ["apk", "score", "zaodu"]
+    related: ["zaodu", "music", "beta"]
   },
   {
-    id: "zaodu", no: "13", name: "早读打卡 PRO", en: "Zaodu PRO", cat: "工具", plat: "Windows / 网页", lic: "卡密",
+    id: "zaodu", no: "09", name: "早读打卡 PRO", en: "Zaodu PRO", cat: "工具", plat: "Windows / 网页", lic: "卡密",
     ver: "v1.0", meta: "工具 · Windows",
     lede: "把每天早读变成一条连续记录：一键打卡、连续天数、月度日历、朗读时长与班级看板。Windows 安装包 + 网页面板，卡密一卡一机，记录按卡密隔离存云端。",
     official: "https://tlstudio.cn/zaodu/",
@@ -1368,7 +2060,7 @@ textarea.field{min-height:150px;resize:vertical}
     steps: [["获取卡密", "微信购买，卡密格式 TLFHWSY-XXXX-XXXX-XXXX。"], ["兑换绑定", "在下方输入卡密，首次兑换绑定当前设备。"], ["下载安装", "兑换成功后直接出现安装包下载入口。"]],
     specs: [["平台", "Windows / 网页"], ["版本", "v1.0"], ["卡密格式", "TLFHWSY-XXXX-XXXX-XXXX"], ["授权", "一卡一机 · 可解绑"], ["同步", "云端 · 按卡密隔离"]],
     downloads: [],
-    related: ["keys", "shouji", "apk"]
+    related: ["beta", "shouji", "browser"]
   }
 ];
 
@@ -1397,6 +2089,8 @@ textarea.field{min-height:150px;resize:vertical}
       "</div>";
     }).join("");
     if (sheetCount) sheetCount.textContent = String(PROJECTS.length);
+    var headCount = document.getElementById("projectCount");
+    if (headCount) headCount.textContent = String(PROJECTS.length);
     bindLikes();
     applyFilter();
   }
@@ -1522,7 +2216,7 @@ textarea.field{min-height:150px;resize:vertical}
     setTimeout(function () { if (!sheetOpen) scrim.hidden = true; }, 520);
   }
 
-  if (openBtn) openBtn.addEventListener("click", openSheet);
+  if (openBtn) openBtn.addEventListener("click", function () { if (typeof setMenu === "function" && menuOpen) setMenu(false); openSheet(); });
   if (closeBtn) closeBtn.addEventListener("click", function () { closeSheet(0); });
   if (scrim) scrim.addEventListener("click", function () { closeSheet(0); });
 
@@ -1703,7 +2397,7 @@ textarea.field{min-height:150px;resize:vertical}
           '<button class="btn-primary" id="actBtn" type="button">验证激活' + ICO_GO + '</button>' +
         '</div>' +
         '<a class="btn-primary" id="actDownload" href="#" target="_blank" rel="noopener" hidden>下载安装包' + ICO_GO + '</a>' +
-        '<p class="form-note" id="actNote">一卡一机：卡密与当前设备绑定，验证通过后直接给出下载地址。</p>' +
+        '<p class="form-note" id="actNote">一卡一机：卡密与当前设备绑定，验证通过后直接给出下载地址。<br>没有卡密？<a href="#/free">领今日免费卡</a>。</p>' +
       '</div>' +
     '</div></section>';
   }
@@ -1791,6 +2485,15 @@ textarea.field{min-height:150px;resize:vertical}
     input.addEventListener("keydown", function (e) {
       if (e.key === "Enter") btn.click();
     });
+  }
+
+  function freePage() {
+    return '<section class="page-hero"><div class="shell">' +
+      '<nav class="crumbs" aria-label="面包屑"><a href="#/">首页</a><span class="sep">/</span><span>免费卡密</span></nav>' +
+      '<p class="eyebrow">FREE KEYS · 每日 5 张</p>' +
+      '<h1 class="page-title">每日免费卡密</h1>' +
+      '<p class="page-lede">每天 5 张免费激活卡，与付费卡同等权限，先到先得，一卡一机，次日 0 点作废。领到后到 VIP 页激活。</p>' +
+    '</div></section>' + keysSection();
   }
 
   function keysSection() {
@@ -2107,7 +2810,7 @@ textarea.field{min-height:150px;resize:vertical}
     } else if (dl.length) {
       primary = '<a class="btn-primary" href="' + esc(dl[0].url) + '" target="_blank" rel="noopener">下载安装包' + ICO_GO + "</a>";
     } else {
-      primary = '<a class="btn-primary" href="' + esc(p.official) + '" target="_blank" rel="noopener">' + (p.id === "zero" ? "打开游戏" : "打开应用") + ICO_GO + "</a>";
+      primary = '<a class="btn-primary" href="' + esc(p.official) + '" target="_blank" rel="noopener">' + ("打开应用") + ICO_GO + "</a>";
     }
 
     projectView.innerHTML =
@@ -2171,12 +2874,199 @@ textarea.field{min-height:150px;resize:vertical}
     if (isBeta) initBeta();
   }
 
+
+  var SERVER_ADDR = "tlstudio.top";
+  var SERVER_QQ = "1130934610";
+
+  function serverPage() {
+    return '<section class="page-hero"><div class="shell">' +
+      '<nav class="crumbs" aria-label="面包屑"><a href="#/">首页</a><span class="sep">/</span><a href="#software">我的世界</a><span class="sep">/</span><span>服务器</span></nav>' +
+      '<p class="eyebrow">MINECRAFT SERVER · 1.21.11</p>' +
+      '<h1 class="page-title">我的世界服务器</h1>' +
+      '<p class="page-lede">星河IT · 高版本生电服。完整原版特性，Java 版 1.21.11。地址 <b>tlstudio.top</b>，SRV 已配置，不用填端口。</p>' +
+      '<div class="page-actions">' +
+        '<button class="btn-primary" id="copyAddr" type="button">复制服务器地址' + ICO_GO + '</button>' +
+        '<button class="text-link" type="button" id="jumpJoin">怎么进' + ICO_GO + '</button>' +
+      '</div>' +
+    '</div></section>' +
+
+    '<section class="psec" id="serverBox"><div class="shell">' +
+      '<header class="psec-head"><span class="psec-no tnum">00</span><h2 class="psec-title">服务器地址</h2></header>' +
+      '<div class="server-addr">' +
+        '<code>' + SERVER_ADDR + '</code>' +
+        '<span class="addr-meta"><span>Java 1.21.11</span><span>SRV 已配置</span><span>QQ 群 ' + SERVER_QQ + '</span></span>' +
+      '</div>' +
+      '<div class="server-status" id="serverStatus">' +
+        '<div class="server-status__head"><i class="dot"></i><b id="svOnline">读取中…</b><span id="svUpdated"></span>' +
+          '<button class="refresh" id="refreshStatus" type="button">刷新</button></div>' +
+        '<dl class="server-meta">' +
+          '<div><dt>版本</dt><dd id="svVersion">1.21.11</dd></div>' +
+          '<div><dt>在线</dt><dd id="svPlayers" class="tnum">—</dd></div>' +
+          '<div><dt>服务端</dt><dd id="svSoftware">Paper</dd></div>' +
+        '</dl>' +
+        '<p class="server-motd" id="svMotd">正在读取服务器状态…</p>' +
+      '</div>' +
+    '</div></section>' +
+
+    '<section class="psec" id="server-join"><div class="shell">' +
+      '<header class="psec-head"><span class="psec-no tnum">01</span><h2 class="psec-title">怎么进</h2></header>' +
+      '<div class="steps">' +
+        '<div class="step"><span class="step-no tnum">STEP / 01</span><b>启动 Java 版 1.21.11</b><p>用正版或离线启动器进入 1.21.11，版本对不上会进不去。</p></div>' +
+        '<div class="step"><span class="step-no tnum">STEP / 02</span><b>多人游戏 → 添加服务器</b><p>地址一栏粘贴 tlstudio.top，名称随意。</p></div>' +
+        '<div class="step"><span class="step-no tnum">STEP / 03</span><b>加入服务器</b><p>双击进入。有问题加 QQ 群 ' + SERVER_QQ + '。</p></div>' +
+      '</div>' +
+    '</div></section>' +
+
+    '<section class="psec"><div class="shell">' +
+      '<header class="psec-head"><span class="psec-no tnum">02</span><h2 class="psec-title">说明</h2></header>' +
+      '<div class="feature-list">' +
+        '<div class="feature"><span class="feature-no tnum">01</span><b>高版本生电</b><p>完整原版特性，红石与生电机器按原版逻辑运行。</p></div>' +
+        '<div class="feature"><span class="feature-no tnum">02</span><b>不用填端口</b><p>SRV 已配好，地址只填 tlstudio.top 即可。</p></div>' +
+        '<div class="feature"><span class="feature-no tnum">03</span><b>QQ 群</b><p>公告、白名单与问题反馈都在群 ' + SERVER_QQ + '。</p></div>' +
+        '<div class="feature"><span class="feature-no tnum">04</span><b>状态仅供参考</b><p>在线状态来自 mcsrvstat 公共接口，刷新有延迟。</p></div>' +
+      '</div>' +
+    '</div></section>' +
+
+    '<section class="psec"><div class="shell">' +
+      '<header class="psec-head"><span class="psec-no tnum">03</span><h2 class="psec-title">相关</h2></header>' +
+      '<div class="related-list">' +
+        '<a class="related-link" href="#/p/alien">TL 外星人' + ICO_GO + '</a>' +
+        '<a class="related-link" href="#/p/magicbox">TL-MAGIXBOX 魔盒' + ICO_GO + '</a>' +
+        '<a class="related-link" href="#/p/zaodu">早读打卡 PRO' + ICO_GO + '</a>' +
+      '</div>' +
+    '</div></section>';
+  }
+
+  function initServerPage() {
+    var copy = document.getElementById("copyAddr");
+    if (copy) {
+      copy.addEventListener("click", function () {
+        copyText(SERVER_ADDR).then(function (ok) {
+          if (!ok) return;
+          var old = copy.innerHTML;
+          copy.textContent = "已复制";
+          copy.classList.add("is-copied");
+          setTimeout(function () { copy.innerHTML = old; copy.classList.remove("is-copied"); }, 2500);
+        });
+      });
+    }
+
+    var jump = document.getElementById("jumpJoin");
+    if (jump) jump.addEventListener("click", function () {
+      var el = document.getElementById("server-join");
+      if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    });
+
+    var box = document.getElementById("serverStatus");
+    var on = document.getElementById("svOnline");
+    var upd = document.getElementById("svUpdated");
+    var ver = document.getElementById("svVersion");
+    var pl = document.getElementById("svPlayers");
+    var sw = document.getElementById("svSoftware");
+    var motd = document.getElementById("svMotd");
+    if (!box) return;
+
+    function refresh() {
+      box.className = "server-status is-loading";
+      on.textContent = "读取中…";
+      if (upd) upd.textContent = "";
+      fetch("https://api.mcsrvstat.us/3/" + SERVER_ADDR, { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.online) {
+            box.className = "server-status is-offline";
+            on.textContent = "离线";
+            if (pl) pl.textContent = "—";
+            if (motd) motd.textContent = "服务器当前没有响应，稍后再试，或进群问一下。";
+            return;
+          }
+          box.className = "server-status is-online";
+          on.textContent = "在线";
+          if (pl) pl.textContent = (d.players ? d.players.online : 0) + " / " + (d.players ? d.players.max : "—");
+          if (ver) ver.textContent = (d.version && d.version.name) ? d.version.name : "1.21.11";
+          if (sw) sw.textContent = d.software || "Paper";
+          if (motd) motd.textContent = (d.motd && d.motd.clean ? d.motd.clean.join(" · ") : "");
+          if (upd) upd.textContent = "刚刚更新";
+        })
+        .catch(function () {
+          box.className = "server-status is-error";
+          on.textContent = "状态获取失败";
+          if (motd) motd.textContent = "公共状态接口暂时不可用，服务器本身不受影响。";
+        });
+    }
+
+    var btn = document.getElementById("refreshStatus");
+    if (btn) btn.addEventListener("click", refresh);
+    refresh();
+  }
+
+  function showServer() {
+    projectView.innerHTML = serverPage();
+    homeView.hidden = true;
+    projectView.hidden = false;
+    document.title = "我的世界服务器 — TL STUDIO";
+    if (sheetOpen) closeSheet(0);
+    window.scrollTo(0, 0);
+    initServerPage();
+    if (typeof decorateGlass === "function") decorateGlass(projectView);
+    if (typeof revealize === "function") revealize(projectView);
+  }
+
+
+  function initHomeServer() {
+    var box = document.getElementById("serverPanel");
+    if (!box || box.dataset.bound) return;
+    box.dataset.bound = "1";
+    var state = document.getElementById("srvHomeState");
+    var players = document.getElementById("srvHomePlayers");
+    var copy = box.querySelector("[data-copy-server]");
+    if (copy) {
+      copy.addEventListener("click", function () {
+        copyText("tlstudio.top").then(function (ok) {
+          if (!ok) return;
+          var old = copy.textContent;
+          copy.textContent = "已复制";
+          setTimeout(function () { copy.textContent = old; }, 2200);
+        });
+      });
+    }
+    fetch("https://api.mcsrvstat.us/3/tlstudio.top", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.online) {
+          box.classList.add("is-offline");
+          if (state) state.textContent = "离线";
+          return;
+        }
+        box.classList.add("is-online");
+        if (state) state.textContent = "在线";
+        if (players) players.textContent = (d.players ? d.players.online : 0) + " / " + (d.players ? d.players.max : 20);
+      })
+      .catch(function () {
+        if (state) state.textContent = "状态未知";
+      });
+  }
+
+  function showFree() {
+    projectView.innerHTML = freePage();
+    homeView.hidden = true;
+    projectView.hidden = false;
+    document.title = "每日免费卡密 — TL STUDIO";
+    if (sheetOpen) closeSheet(0);
+    window.scrollTo(0, 0);
+    initKeysWidget();
+    if (typeof decorateGlass === "function") decorateGlass(projectView);
+    if (typeof revealize === "function") revealize(projectView);
+  }
+
   function showProject(id) {
     var p = byId(id);
     if (!p) { location.hash = "#/"; return; }
     renderProject(p);
     homeView.hidden = true;
     projectView.hidden = false;
+    if (typeof decorateGlass === "function") decorateGlass(projectView);
+    if (typeof revealize === "function") revealize(projectView);
     if (sheetOpen) closeSheet(0);
     window.scrollTo(0, 0);
   }
@@ -2195,6 +3085,8 @@ textarea.field{min-height:150px;resize:vertical}
 
   function route() {
     var raw = (location.hash || "").replace(/^#\/?/, "");
+    if (raw === "free") { showFree(); return; }
+    if (raw === "server") { showServer(); return; }
     var m = raw.match(/^p\/([a-z0-9-]+)$/);
     if (m) { showProject(m[1]); return; }
     var scrollId = raw && document.getElementById(raw) ? raw : "";
@@ -2202,14 +3094,168 @@ textarea.field{min-height:150px;resize:vertical}
     if (!raw) window.scrollTo(0, 0);
   }
 
+  /* ---------------------------------------------------------- V2 motion */
+  var bar = document.getElementById("scrollBar");
+  var lastY = window.scrollY;
+  var ticking = false;
+  var menuOpen = false;
+
+  function decorateGlass(root) {
+    if (!window.matchMedia || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+    $$(".big-link,.dl,.related-link,.feature,.step,.hero-meta div", root).forEach(function (el) {
+      if (el.dataset.spot) return;
+      el.dataset.spot = "1";
+      el.classList.add("spot");
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+        el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+      }, { passive: true });
+    });
+  }
+
+  function onScrollV2() {
+    var y = window.scrollY;
+    if (bar) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, Math.max(0, y / max)) : 0) + ")";
+    }
+    if (head) {
+      head.classList.toggle("is-scrolled", y > 8);
+      if (!menuOpen) {
+        if (y > lastY + 8 && y > 200) head.classList.add("is-hidden");
+        else if (y < lastY - 8 || y < 120) head.classList.remove("is-hidden");
+      }
+    }
+    lastY = y;
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScrollV2); }
+  }, { passive: true });
+  onScrollV2();
+
+  /* 数字滚动 */
+  function countUp(el) {
+    var raw = (el.textContent || "").trim();
+    var m = raw.match(/^(\d+)(.*)$/);
+    if (!m || reduced) return;
+    var target = parseInt(m[1], 10), suffix = m[2];
+    var t0 = performance.now(), dur = 1100;
+    function tick(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * e) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = target + suffix;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* 原则：逐字点亮 */
+  function splitStatement(st) {
+    if (st.dataset.split) return;
+    st.dataset.split = "1";
+    Array.prototype.slice.call(st.childNodes).forEach(function (node) {
+      if (node.nodeType !== 3) return;
+      var text = node.nodeValue;
+      if (!text.trim()) return;
+      var frag = document.createDocumentFragment();
+      Array.from(text).forEach(function (ch) {
+        if (!ch.trim()) { frag.appendChild(document.createTextNode(ch)); return; }
+        var s = document.createElement("span");
+        s.className = "w";
+        s.textContent = ch;
+        frag.appendChild(s);
+      });
+      st.replaceChild(frag, node);
+    });
+  }
+
+  var statementIO = null;
+  if ("IntersectionObserver" in window && !reduced) {
+    statementIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add("is-lit");
+          statementIO.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.35 });
+    $$(".statement").forEach(function (st) {
+      splitStatement(st);
+      statementIO.observe(st);
+    });
+  } else {
+    $$(".statement").forEach(function (st) { splitStatement(st); st.classList.add("is-lit"); });
+  }
+
+  decorateGlass(document);
+
+  function revealize(root) {
+    if (reduced || typeof io === "undefined" || !io) return;
+    $$(".sec-head,.rows,.psec", root).forEach(function (el) {
+      if (el.dataset.rv) return;
+      el.dataset.rv = "1";
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
+  revealize(document);
+
+  /* 数字：进入视口时滚一次 */
+  var counted = false;
+  function runCounters() {
+    if (counted) return;
+    counted = true;
+    $$(".hero-meta dd").forEach(countUp);
+  }
+  if ("IntersectionObserver" in window) {
+    var metaIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { runCounters(); metaIO.disconnect(); } });
+    }, { threshold: 0.6 });
+    var metaEl = $(".hero-meta");
+    if (metaEl) metaIO.observe(metaEl);
+  } else runCounters();
+
+  /* 移动端菜单 */
+  var menuBtn = $("#menuBtn");
+  var menuPanel = $("#menuPanel");
+  function setMenu(open) {
+    if (!menuPanel || !menuBtn) return;
+    menuOpen = open;
+    menuPanel.classList.toggle("is-open", open);
+    menuBtn.classList.toggle("is-open", open);
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+    menuPanel.setAttribute("aria-hidden", open ? "false" : "true");
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open) {
+      var first = menuPanel.querySelector("a");
+      if (first) first.focus({ preventScroll: true });
+    } else if (menuBtn) menuBtn.focus({ preventScroll: true });
+  }
+  if (menuBtn) {
+    menuBtn.addEventListener("click", function () { setMenu(!menuOpen); });
+    menuPanel.addEventListener("click", function (e) {
+      if (e.target.closest("a")) setMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menuOpen) setMenu(false);
+    });
+  }
+  window.addEventListener("hashchange", function () { if (menuOpen) setMenu(false); });
+
   window.addEventListener("hashchange", route);
   route();
+  initHomeServer();
 
 })();
 </script>
 
 </body>
 </html>
+
 
 
 

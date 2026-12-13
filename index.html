@@ -2475,89 +2475,29 @@ a,button,.nav,.brand,.sheet-btn,.copy-btn,.btn-primary,.menu-btn,.like,.row-head
     '</div></section>';
   }
 
-  var BETA_DL = "https://4000126973.share.123pan.cn/123pan/jl9UMh-B9YUv";
+  var BETA_DL = "https://api.tlstudio.cn/account";
   var BETA_COLLECT = "https://api.tlstudio.cn/collect";
 
   function betaSection() {
-    return '<section class="psec" id="specialBox"><div class="shell">' +
-      '<header class="psec-head"><span class="psec-no tnum">00</span><h2 class="psec-title">内测资格</h2></header>' +
+    return 
+    '<section class="psec" id="specialBox"><div class="shell">' +
+      '<header class="psec-head"><span class="psec-no tnum">00</span><h2 class="psec-title">BETA 资格</h2></header>' +
       '<div class="activate">' +
-        '<div class="activate-status" id="betaStatus"><i></i><span>BETA ACCESS / 输入 QQ 号解锁</span></div>' +
-        '<label class="field-label" for="betaQQ">QQ 号</label>' +
-        '<div class="activate-row">' +
-          '<input class="field" id="betaQQ" type="text" inputmode="numeric" autocomplete="off" placeholder="5–11 位数字，不以 0 开头">' +
-          '<button class="btn-primary" id="betaBtn" type="button">登记并解锁' + ICO_GO + '</button>' +
-        '</div>' +
-        '<a class="btn-primary" id="betaDownload" href="#" target="_blank" rel="noopener" hidden>下载内测包' + ICO_GO + '</a>' +
-        '<p class="form-note" id="betaNote">内测版通过 QQ 号登记解锁网盘下载，登记信息仅用于内测资格统计。</p>' +
+        '<div class="activate-status" id="betaStatus"><i></i><span>BETA ACCESS / 用账号开通</span></div>' +
+        '<a class="btn-primary" id="betaDownload" href="' + BETA_DL + '" target="_blank" rel="noopener">去账号中心开通并下载' + ICO_GO + '</a>' +
+        '<p class="form-note" id="betaNote">在账号中心用 BETA 权益开通后，点「立即下载」拿内测包（30 天试用，到期自动卸载）。<br>没有 BETA 权益？用 BETA 卡密兑换或联系工作室开通。</p>' +
       '</div>' +
     '</div></section>';
   }
 
   function initBeta() {
-    var input = document.getElementById("betaQQ");
-    var btn = document.getElementById("betaBtn");
-    var status = document.getElementById("betaStatus");
     var dl = document.getElementById("betaDownload");
     var note = document.getElementById("betaNote");
-    if (!input || !btn) return;
-    var busy = false;
+    if (!dl) return;
+    dl.href = BETA_DL;
+    dl.hidden = false;
+    if (note) note.style.display = "";
 
-    try {
-      var saved = localStorage.getItem("tl_beta_qq");
-      if (saved) input.value = saved;
-    } catch (e) {}
-
-    function setStatus(text, kind) {
-      status.className = "activate-status" + (kind ? " is-" + kind : "");
-      status.querySelector("span").textContent = text;
-    }
-
-    /* 和旧 /neice/ 页一致：把 QQ 上报到 api.tlstudio.cn/collect 登记名单 */
-    function reportQQ(qq) {
-      try {
-        fetch(BETA_COLLECT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ qq: qq, ref: "neice" }),
-          keepalive: true
-        }).catch(function () {});
-      } catch (e) {}
-    }
-
-    function unlock(qq, report) {
-      try { localStorage.setItem("tl_beta_qq", qq); } catch (e) {}
-      dl.href = BETA_DL;
-      dl.hidden = false;
-      setStatus("已登记 · QQ " + qq.slice(0, 3) + "****" + qq.slice(-2) + "，下载入口已解锁", "ok");
-      note.textContent = "登记只用于内测资格统计，不对外公开。遇到问题直接找微信 tzr19127101909。";
-      if (report) reportQQ(qq);
-    }
-
-    var v = input.value.trim();
-    if (/^[1-9][0-9]{4,10}$/.test(v)) unlock(v, false);
-
-    btn.addEventListener("click", function () {
-      if (busy) return;
-      var qq = input.value.trim();
-      if (!/^[1-9][0-9]{4,10}$/.test(qq)) {
-        input.focus();
-        setStatus("ERROR / QQ 号为 5–11 位数字，且不能以 0 开头", "err");
-        return;
-      }
-      busy = true;
-      btn.disabled = true;
-      setStatus("CHECKING / 正在登记内测资格…", "busy");
-      setTimeout(function () {
-        busy = false;
-        btn.disabled = false;
-        unlock(qq, true);
-      }, 900);
-    });
-
-    input.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") btn.click();
-    });
   }
 
   function freePage() {

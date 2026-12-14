@@ -1654,7 +1654,7 @@ a,button,.nav,.brand,.sheet-btn,.copy-btn,.btn-primary,.menu-btn,.like,.row-head
           <button class="row-head" type="button" aria-expanded="false" aria-controls="body-android">
             <span class="row-no tnum">03</span>
             <span class="row-title">安卓工具</span>
-            <span class="row-desc">手机回收检测器、早读打卡 PRO、TL Studio</span>
+            <span class="row-desc">手机回收检测器、早读打卡 PRO、tlchatgo</span>
             <span class="row-icon" aria-hidden="true">
               <svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
             </span>
@@ -1662,11 +1662,11 @@ a,button,.nav,.brand,.sheet-btn,.copy-btn,.btn-primary,.menu-btn,.like,.row-head
           <div class="row-body" id="body-android">
             <div class="row-body-in">
               <div class="row-pad">
-                <p>手机上的几件事都放这里：回收前把型号、配置、成色和估价过一遍，早读打卡记连续天数，还有手机端独立运行的 TL 工作室。</p>
+                <p>手机上的几件事都放这里：回收前把型号、配置、成色和估价过一遍，早读打卡记连续天数，还有随身对话 AI 助手 tlchatgo。</p>
                 <div class="row-links">
                   <a href="#/p/shouji">手机回收检测器</a>
                   <a href="#/p/zaodu">早读打卡 PRO</a>
-                  <a href="#/p/studio">TL Studio</a>
+                  <a href="#/p/studio">tlchatgo</a>
                 </div>
               </div>
             </div>
@@ -2137,14 +2137,14 @@ a,button,.nav,.brand,.sheet-btn,.copy-btn,.btn-primary,.menu-btn,.like,.row-head
     related: ["beta", "shouji", "browser"]
   },
   {
-    id: "studio", no: "10", name: "TL Studio 安卓版", en: "TL Studio Mobile", cat: "工具", plat: "Android", lic: "卡密",
-    ver: "v1.1.0", meta: "工具 · Android",
-    lede: "手机端独立运行的 AI 工作室：输入任务，老板 TZR 拆解并派给 4 名员工（调研 / 设计 / 实现 / 质检），过程与结果实时回传，最后汇总交付。卡密激活、一卡一机，安装包走 R2 直链。",
-    official: "https://dl.tlstudio.cn/dl/free/TLStudio-v1.1.0.apk",
-    features: [["手机独立运行", "不依赖电脑端，任务、AI 调用与结果都在云端完成。"], ["老板 + 4 员工", "TZR 拆解分派，LJR / LXH / WSY / LJY 分工协作。"], ["实时进度", "每个席位显示进行中 / 已完成、Token 与产出。"], ["卡密激活", "一卡一机，首次打开绑定当前设备。"]],
-    steps: [["下载 APK", "点击 R2 直链下载 v1.1.0 安卓安装包。"], ["安装并激活", "安装后打开 App，输入卡密完成激活。"], ["新建任务", "在工作室页点「新建任务」，输入需求即可派发。"]],
-    specs: [["平台", "Android 7.0+"], ["版本", "v1.1.0"], ["授权", "卡密 · 一卡一机"], ["卡密格式", "TLS-XXXX-XXXX-XXXX"], ["大小", "约 45 KB"], ["下载", "R2 直链"]],
-    downloads: [{ name: "R2 直链下载", note: "Android APK · 45 KB · v1.1.0 独立运营版", url: "https://dl.tlstudio.cn/dl/free/TLStudio-v1.1.0.apk" }],
+    id: "studio", no: "10", name: "tlchatgo", en: "tlchatgo Mobile", cat: "工具", plat: "Android", lic: "卡密",
+    ver: "v2.0.0", meta: "工具 · Android",
+    lede: "像 WorkBuddy 手机端一样的随身 AI 助手：打开就能对话，支持流式回复、Markdown 与代码块、历史对话，模型 Flash / Pro 随时切换。卡密激活、一卡一机，安装包走 R2 直链。",
+    official: "https://dl.tlstudio.cn/dl/free/tlchatgo-v2.0.0.apk",
+    features: [["对话式 AI 助手", "打开即聊，支持流式回复、停止生成与重新生成。"], ["Markdown 与代码块", "回答排版清晰，代码块支持一键复制。"], ["历史对话", "本地保存最近 30 条对话，可随时切换、删除。"], ["卡密激活", "一卡一机，首次打开绑定当前设备；模型 Flash / Pro 可切换。"]],
+    steps: [["下载 APK", "点击 R2 直链下载 tlchatgo v2.0.0 安卓安装包。"], ["安装并激活", "安装后打开 App，输入卡密完成激活。"], ["开始对话", "在输入框提问，或点欢迎页的建议卡片直接体验。"]],
+    specs: [["平台", "Android 7.0+"], ["版本", "v2.0.0"], ["授权", "卡密 · 一卡一机"], ["卡密格式", "TLS-XXXX-XXXX-XXXX"], ["大小", "约 49 KB"], ["下载", "R2 直链"]],
+    downloads: [{ name: "R2 直链下载", note: "Android APK · 49 KB · v2.0.0 对话助手版", url: "https://dl.tlstudio.cn/dl/free/tlchatgo-v2.0.0.apk" }],
     related: ["zaodu", "shouji", "beta"]
   }
 ];
@@ -3280,8 +3280,8 @@ a,button,.nav,.brand,.sheet-btn,.copy-btn,.btn-primary,.menu-btn,.like,.row-head
 })();
 </script>
 
-<!-- tl-account-widget -->
-<script src="https://api.tlstudio.cn/tl-auth.js" defer></script>
+<!-- tl-account-widget -->
+<script src="https://api.tlstudio.cn/tl-auth.js" defer></script>
 </body>
 </html>
 
@@ -3294,4 +3294,4 @@ a,button,.nav,.brand,.sheet-btn,.copy-btn,.btn-primary,.menu-btn,.like,.row-head
 
 
 
-
+

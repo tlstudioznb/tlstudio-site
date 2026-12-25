@@ -83,7 +83,7 @@
     '.tlf-bubble.has-media{padding:5px}',
     '.tlf-bubble.tlf-media-only{padding:0;background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0}',
     '.tlf-mtext{display:block;padding:4px 7px 3px;white-space:pre-wrap}',
-    '.tlf-media{display:flex;flex-direction:column;gap:4px}',
+    '.tlf-media{display:flex;flex-direction:column;align-items:flex-start;gap:4px}',
     '.tlf-thumb{display:block;border:0;padding:0;margin:0;background:#e9e9e6;border-radius:12px;overflow:hidden;line-height:0;max-width:230px;cursor:zoom-in;text-decoration:none}',
     '.tlf-thumb img{display:block;width:auto;max-width:230px;max-height:300px;min-width:60px;min-height:44px;object-fit:cover}',
     '.tlf-video{display:block;width:246px;max-width:100%;max-height:320px;border:0;border-radius:12px;background:#000;outline:none}',

@@ -295,7 +295,7 @@
       state.loading = false;
       if (r.ok && r.data && r.data.ok) {
         state.authError = "";
-        state.error = "";
+        if (state.errorAuto) { state.error = ""; state.errorAuto = false; }
         state.messages = Array.isArray(r.data.messages) ? r.data.messages : [];
         if (r.data.user) state.username = String(r.data.user);
         if (r.data.recallMs) state.recallMs = Number(r.data.recallMs) || 120000;
@@ -320,6 +320,7 @@
       if (tk !== state.token) return;
       state.loading = false;
       state.error = "连不上服务器，请检查网络后重试";
+      state.errorAuto = true;
       render();
     });
   }
@@ -344,7 +345,7 @@
     for (var i = 0; i < state.attach.length; i++) {
       var a = state.attach[i];
       if (a.status === "up") return;
-      if (a.status === "err") { state.error = "有附件上传失败，请移除后再发送"; render(); return; }
+      if (a.status === "err") { state.error = "有附件上传失败，请移除后再发送"; state.errorAuto = false; render(); return; }
       if (a.status === "done" && a.id) readyIds.push(a.id);
     }
     if (!t && !readyIds.length) return;
@@ -422,6 +423,7 @@
       delete state.recalling[id];
       if (tk !== state.token) return;
       state.error = "撤回失败，请检查网络后重试";
+      state.errorAuto = false;
       render();
     });
   }

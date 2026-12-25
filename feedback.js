@@ -703,6 +703,19 @@
       openPanel();
     });
 
+    // 兼容补丁：tl-auth 登录弹窗的关闭按钮里嵌了 svg，点到 svg 时它自己的 data-tl-close 判定会落空；
+    // 这里在捕获阶段拦一下，改成直接 click 按钮本体，让弹窗能正常关闭。
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var btn = t.closest(".tl-auth-modal [data-tl-close='1']");
+      if (btn && t !== btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        try { btn.click(); } catch (err) {}
+      }
+    }, true);
+
     // 登录态变化
     document.addEventListener("tl-auth:change", function () { syncAuth(false); });
     try { if (window.TLAuth && typeof window.TLAuth.on === "function") window.TLAuth.on("change", function () { syncAuth(false); }); } catch (e) {}

@@ -77,9 +77,15 @@ footer a:hover{color:var(--ink)}
 .drop b{font-size:13.5px;font-weight:500}
 .drop small{font-size:11.5px;color:var(--ink-4)}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.preview{position:absolute;inset:0;border-radius:var(--r-m);overflow:hidden;display:none}
+.preview{position:absolute;inset:0;border-radius:var(--r-m);overflow:hidden;display:none;z-index:2;cursor:pointer}
 .preview.on{display:block}
 .preview img{width:100%;height:100%;object-fit:contain;background:var(--l3)}
+.pv-bar{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;display:flex;justify-content:center;gap:8px;background:linear-gradient(0deg,rgba(10,10,12,.72),transparent)}
+.pv-btn{height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.94);color:var(--ink);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .2s,transform .2s}
+.pv-btn:hover{background:#fff;transform:translateY(-1px)}
+.pv-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9}
+.pv-btn.remove{background:rgba(20,20,22,.55);color:#fff;border-color:rgba(255,255,255,.3)}
+.pv-btn.remove:hover{background:rgba(20,20,22,.78)}
 .fields{display:flex;flex-direction:column;gap:14px}
 .field label{display:block;font-size:12px;color:var(--ink-3);margin-bottom:6px;letter-spacing:.02em}
 .field input{width:100%;height:42px;border:1px solid var(--line-2);border-radius:11px;padding:0 13px;font-size:13.5px;font-family:inherit;outline:none;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
@@ -147,7 +153,13 @@ footer a:hover{color:var(--ink)}
     <div class="dlg-body">
       <div class="drop" id="drop">
         <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif">
-        <div class="preview" id="preview"><img id="previewImg" alt="预览"></div>
+        <div class="preview" id="preview">
+          <img id="previewImg" alt="预览">
+          <div class="pv-bar">
+            <button class="pv-btn" id="btnChange" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h4l1.5-2h5L16 7h4v12H4z"/><circle cx="12" cy="13" r="3"/></svg>更换图片</button>
+            <button class="pv-btn remove" id="btnRemove" type="button"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>移除</button>
+          </div>
+        </div>
         <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
         <b id="dropTitle">点击选图，或把照片拖进来</b>
         <small id="dropSub">单张不超过 15MB</small>
@@ -175,17 +187,29 @@ $('openUpload').onclick=openModal;
 $('closeUpload').onclick=closeModal;
 $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('on')});
+let previewUrl=null;
+function resetFile(){
+  file=null;$('file').value='';$('preview').classList.remove('on');
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}
+  $('dropTitle').textContent='点击选图，或把照片拖进来';
+  $('dropSub').textContent='单张不超过 15MB';
+}
 function setFile(f){
   if(!f)return;
   if(!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)){msg('只支持 JPG / PNG / WebP / GIF 图片',true);return}
   if(f.size>15*1024*1024){msg('单张不能超过 15MB',true);return}
   file=f;
-  $('previewImg').src=URL.createObjectURL(f);$('preview').classList.add('on');
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewUrl=URL.createObjectURL(f);
+  $('previewImg').src=previewUrl;$('preview').classList.add('on');
   $('dropTitle').textContent=f.name;
-  $('dropSub').textContent=(f.size/1024/1024).toFixed(2)+' MB · 点击可重选';
+  $('dropSub').textContent=(f.size/1024/1024).toFixed(2)+' MB · 可点下方更换或移除';
   $('msg').className='msg';
 }
 $('file').onchange=e=>setFile(e.target.files[0]);
+$('btnChange').onclick=e=>{e.stopPropagation();$('file').click()};
+$('btnRemove').onclick=e=>{e.stopPropagation();resetFile()};
+$('preview').onclick=()=>$('file').click();
 const drop=$('drop');
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
@@ -203,9 +227,7 @@ $('btnUpload').onclick=async()=>{
     const d=await r.json();
     if(!r.ok||d.ok===false)throw new Error(d.message||('HTTP '+r.status));
     msg('上传成功！已经出现在下方照片墙。');
-    file=null;$('file').value='';$('preview').classList.remove('on');
-    $('dropTitle').textContent='点击选图，或把照片拖进来';
-    $('dropSub').textContent='单张不超过 15MB';
+    resetFile();
     $('caption').value='';$('author').value='';
     load();
     setTimeout(()=>$('modal').classList.remove('on'),1200);

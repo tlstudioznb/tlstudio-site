@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>和弦站 · h3r3 照片墙 — TL STUDIO</title>
+<meta name="description" content="和弦站，歌手 h3r3 的粉丝照片墙。上传你的照片，审核通过后展示在这里。">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root{--l0:#fff;--l1:#fcfcfc;--l2:#f9f9f9;--l3:#f6f6f6;--l4:#f2f2f2;--ink:#171717;--ink-2:#555;--ink-3:#8a8a8a;--ink-4:#b5b5b5;--line:rgba(23,23,23,.075);--line-2:rgba(23,23,23,.14);--accent:#0394CB;--accent-bg:#eef8fd;--r-s:12px;--r-m:18px;--r-l:26px;--pad:clamp(20px,4.8vw,48px);--max:1180px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--l0);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.shell{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(152deg,rgba(255,255,255,.9),rgba(255,255,255,.72));backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+header .bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font-size:15px;font-weight:500;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand span{color:var(--ink-4);margin:0 1px}
+.nav{display:flex;align-items:center;gap:22px}
+.nav a{font-size:13px;color:var(--ink-3);text-decoration:none;transition:color .3s}
+.nav a:hover{color:var(--ink)}
+.hero{padding:clamp(56px,9vh,104px) 0 clamp(36px,5vw,56px)}
+.code{font-size:12px;letter-spacing:.18em;color:var(--ink-4);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.code .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 4px var(--accent-bg)}
+h1{font-size:clamp(2rem,5.4vw,3.6rem);font-weight:420;letter-spacing:-.035em;line-height:1.14;margin:20px 0 0}
+h1 em{font-style:normal;color:var(--accent)}
+p.lede{margin:20px 0 0;font-size:15px;line-height:1.9;color:var(--ink-2);max-width:56ch;text-wrap:pretty}
+.hero-actions{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 26px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:filter .25s,transform .25s;text-decoration:none}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line-2)}
+.btn.ghost:hover{border-color:rgba(23,23,23,.28)}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.stats{display:flex;gap:32px;margin-top:40px;flex-wrap:wrap}
+.stat b{display:block;font-size:26px;font-weight:440;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:12px;color:var(--ink-4);margin-top:3px;letter-spacing:.03em}
+section{padding:clamp(34px,5vw,56px) 0;border-top:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:baseline;gap:16px;margin-bottom:clamp(24px,3.5vw,36px)}
+.sec-head i{font-size:12px;color:var(--ink-4);font-style:normal;font-variant-numeric:tabular-nums}
+.sec-head h2{font-size:clamp(1.1rem,2vw,1.4rem);font-weight:440;letter-spacing:-.02em;margin:0}
+.sec-head small{font-size:12.5px;color:var(--ink-4)}
+.grid{columns:4 220px;column-gap:16px}
+.tile{break-inside:avoid;margin:0 0 16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--l1);cursor:zoom-in;transition:transform .4s var(--ease),border-color .3s}
+.tile:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.tile img{width:100%;display:block}
+.tile .cap{padding:10px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+.tile .cap small{display:block;font-size:11px;color:var(--ink-4);margin-top:3px}
+.empty{grid-column:1/-1;text-align:center;padding:72px 20px;color:var(--ink-4);font-size:14px}
+footer{border-top:1px solid var(--line);padding:24px 0 44px;font-size:12.5px;color:var(--ink-4);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--ink-3);text-decoration:none;margin-left:16px}
+footer a:hover{color:var(--ink)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(23,23,23,.42);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+.modal.on{display:flex;opacity:1}
+.dialog{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:var(--r-l);border:1px solid var(--line-2);box-shadow:0 30px 90px rgba(23,23,23,.22);transform:translateY(14px) scale(.985);transition:transform .3s var(--ease)}
+.modal.on .dialog{transform:none}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-bottom:1px solid var(--line)}
+.dlg-head h3{font-size:17px;font-weight:440;letter-spacing:-.02em;margin:0}
+.dlg-head small{display:block;font-size:12px;color:var(--ink-4);margin-top:4px}
+.close{width:32px;height:32px;border:0;border-radius:50%;background:var(--l3);color:var(--ink-3);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s}
+.close:hover{background:var(--l4);color:var(--ink)}
+.dlg-body{padding:24px 26px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.drop{border:1.5px dashed var(--line-2);border-radius:var(--r-m);background:var(--l1);min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;position:relative;transition:border-color .3s,background .3s;text-align:center;padding:20px}
+.drop:hover,.drop.drag{border-color:var(--accent);background:var(--accent-bg)}
+.drop svg{width:36px;height:36px;stroke:var(--ink-4);fill:none;stroke-width:1.5}
+.drop:hover svg{stroke:var(--accent)}
+.drop b{font-size:13.5px;font-weight:500}
+.drop small{font-size:11.5px;color:var(--ink-4)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.preview{position:absolute;inset:0;border-radius:var(--r-m);overflow:hidden;display:none}
+.preview.on{display:block}
+.preview img{width:100%;height:100%;object-fit:contain;background:var(--l3)}
+.fields{display:flex;flex-direction:column;gap:14px}
+.field label{display:block;font-size:12px;color:var(--ink-3);margin-bottom:6px;letter-spacing:.02em}
+.field input{width:100%;height:42px;border:1px solid var(--line-2);border-radius:11px;padding:0 13px;font-size:13.5px;font-family:inherit;outline:none;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.btn.full{width:100%}
+.msg{font-size:12.5px;line-height:1.6;padding:11px 13px;border-radius:10px;display:none}
+.msg.on{display:block}
+.msg.ok{background:var(--accent-bg);color:#036a90}
+.msg.err{background:#fef2f2;color:#dc2626}
+.tip{font-size:11.5px;color:var(--ink-4);line-height:1.7;margin:0}
+.viewer{position:fixed;inset:0;background:rgba(23,23,23,.9);display:none;align-items:center;justify-content:center;z-index:99;padding:32px;cursor:zoom-out}
+.viewer.on{display:flex}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+@media(max-width:760px){.dlg-body{grid-template-columns:1fr}.grid{columns:2 150px}}
+@media(max-width:560px){.nav{display:none}.grid{columns:2 130px;column-gap:10px}.tile{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<header><div class="shell bar">
+  <a class="brand" href="/">TL<span>/</span>STUDIO</a>
+  <nav class="nav"><a href="/">首页</a><a href="/zanzhu/">赞助</a><a href="/hexian/" style="color:var(--accent)">和弦站</a></nav>
+</div></header>
+
+<main class="shell">
+  <div class="hero">
+    <p class="code"><span class="dot"></span>和弦站 · FOR H3R3</p>
+    <h1>把喜欢留在<em>这里</em>。</h1>
+    <p class="lede">和弦站是歌手 h3r3 的粉丝照片墙。随手上传一张你拍的、画的、截的，审核通过后就会挂在下面，和所有和弦一起攒着。</p>
+    <div class="hero-actions">
+      <button class="btn" id="openUpload" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        上传照片
+      </button>
+      <a class="btn ghost" href="#wall">看看照片墙</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stCount">0</b><small>已上墙照片</small></div>
+      <div class="stat"><b>先审后发</b><small>审核通过才展示</small></div>
+      <div class="stat"><b>免登录</b><small>打开就能传</small></div>
+    </div>
+  </div>
+
+  <section id="wall">
+    <div class="sec-head"><i>01</i><h2>照片墙</h2><small id="wallNote">已通过审核</small></div>
+    <div class="grid" id="grid"><div class="empty">还没有照片，来传第一张吧。</div></div>
+  </section>
+</main>
+
+<footer class="shell">
+  <span>© 2026 TL 工作室 · 和弦站 · 献给 h3r3 与所有和弦</span>
+  <span><a href="/">回首页</a><a href="/zanzhu/">赞助</a></span>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="上传照片">
+  <div class="dialog">
+    <div class="dlg-head">
+      <div><h3>上传照片</h3><small>传给管理员审核，通过后上墙 · JPG / PNG / WebP / GIF，≤ 15MB</small></div>
+      <button class="close" id="closeUpload" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dlg-body">
+      <div class="drop" id="drop">
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif">
+        <div class="preview" id="preview"><img id="previewImg" alt="预览"></div>
+        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <b id="dropTitle">点击选图，或把照片拖进来</b>
+        <small id="dropSub">单张不超过 15MB</small>
+      </div>
+      <div class="fields">
+        <div class="field"><label for="caption">配文（可选）</label><input id="caption" maxlength="120" placeholder="想对 h3r3 说的话、时间地点…"></div>
+        <div class="field"><label for="author">署名（可选）</label><input id="author" maxlength="40" placeholder="不填就是匿名和弦"></div>
+        <div><button class="btn full" id="btnUpload">提交审核</button></div>
+        <div class="msg" id="msg"></div>
+        <p class="tip">上传后不会立刻公开，需等管理员审核。通过即上墙，驳回则删除，不会留下。</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="viewer" id="viewer"><img id="viewerImg" alt="照片"></div>
+<script>
+const API='https://api.tlstudio.cn/hexian';
+const $=id=>document.getElementById(id);
+let file=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function msg(t,err){const m=$('msg');m.textContent=t;m.className='msg on '+(err?'err':'ok')}
+function openModal(){$('modal').classList.add('on');document.body.style.overflow='hidden'}
+function closeModal(){$('modal').classList.remove('on');document.body.style.overflow=''}
+$('openUpload').onclick=openModal;
+$('closeUpload').onclick=closeModal;
+$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('on')});
+function setFile(f){
+  if(!f)return;
+  if(!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)){msg('只支持 JPG / PNG / WebP / GIF 图片',true);return}
+  if(f.size>15*1024*1024){msg('单张不能超过 15MB',true);return}
+  file=f;
+  $('previewImg').src=URL.createObjectURL(f);$('preview').classList.add('on');
+  $('dropTitle').textContent=f.name;
+  $('dropSub').textContent=(f.size/1024/1024).toFixed(2)+' MB · 点击可重选';
+  $('msg').className='msg';
+}
+$('file').onchange=e=>setFile(e.target.files[0]);
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])});
+
+$('btnUpload').onclick=async()=>{
+  if(!file){msg('先选一张照片',true);return}
+  const btn=$('btnUpload');btn.disabled=true;btn.textContent='提交中…';
+  try{
+    const fd=new FormData();
+    fd.append('photo',file);
+    fd.append('caption',$('caption').value.trim());
+    fd.append('author',$('author').value.trim());
+    const r=await fetch(API+'/upload',{method:'POST',body:fd});
+    const d=await r.json();
+    if(!r.ok||d.ok===false)throw new Error(d.message||('HTTP '+r.status));
+    msg('已收到！等审核通过后就会出现在照片墙。');
+    file=null;$('file').value='';$('preview').classList.remove('on');
+    $('dropTitle').textContent='点击选图，或把照片拖进来';
+    $('dropSub').textContent='单张不超过 15MB';
+    $('caption').value='';$('author').value='';
+  }catch(e){msg(e.message||'上传失败，稍后再试',true)}
+  finally{btn.disabled=false;btn.textContent='提交审核'}
+};
+
+async function load(){
+  try{
+    const r=await fetch(API+'/photos');
+    const d=await r.json();
+    const list=d.photos||[];
+    $('stCount').textContent=list.length;
+    const g=$('grid');
+    if(!list.length){g.innerHTML='<div class="empty">还没有照片，来传第一张吧。</div>';return}
+    g.innerHTML='';
+    for(const p of list){
+      const t=document.createElement('figure');t.className='tile';
+      t.innerHTML='<img src="'+p.url+'" alt="'+esc(p.caption||'和弦站照片')+'" loading="lazy">'+
+        (p.caption||p.author?'<figcaption class="cap">'+(p.caption?esc(p.caption):'')+
+          '<small>'+(p.author?esc(p.author)+' · ':'')+new Date(p.created_at).toLocaleDateString('zh-CN')+'</small></figcaption>':'');
+      t.onclick=()=>{$('viewerImg').src=p.url;$('viewer').classList.add('on')};
+      g.appendChild(t);
+    }
+  }catch(e){$('grid').innerHTML='<div class="empty">照片加载失败，稍后刷新试试。</div>'}
+}
+$('viewer').onclick=()=>$('viewer').className='viewer';
+load();
+</script>
+</body>
+</html>

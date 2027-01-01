@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>和弦站 · h3r3 照片墙 — TL STUDIO</title>
-<meta name="description" content="和弦站，歌手 h3r3 的粉丝照片墙。上传你的照片，审核通过后展示在这里。">
+<meta name="description" content="和弦站，歌手 h3r3 的粉丝照片墙。上传你的照片，立即展示在这里。">
 <meta name="theme-color" content="#ffffff">
 <style>
 :root{--l0:#fff;--l1:#fcfcfc;--l2:#f9f9f9;--l3:#f6f6f6;--l4:#f2f2f2;--ink:#171717;--ink-2:#555;--ink-3:#8a8a8a;--ink-4:#b5b5b5;--line:rgba(23,23,23,.075);--line-2:rgba(23,23,23,.14);--accent:#0394CB;--accent-bg:#eef8fd;--r-s:12px;--r-m:18px;--r-l:26px;--pad:clamp(20px,4.8vw,48px);--max:1180px;--ease:cubic-bezier(.22,1,.36,1)}
@@ -102,7 +102,7 @@ footer a:hover{color:var(--ink)}
   <div class="hero">
     <p class="code"><span class="dot"></span>和弦站 · FOR H3R3</p>
     <h1>把喜欢留在<em>这里</em>。</h1>
-    <p class="lede">和弦站是歌手 h3r3 的粉丝照片墙。随手上传一张你拍的、画的、截的，审核通过后就会挂在下面，和所有和弦一起攒着。</p>
+    <p class="lede">和弦站是歌手 h3r3 的粉丝照片墙。随手上传一张你拍的、画的、截的，立刻挂在下面，和所有和弦一起攒着。</p>
     <div class="hero-actions">
       <button class="btn" id="openUpload" type="button">
         <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
@@ -112,7 +112,7 @@ footer a:hover{color:var(--ink)}
     </div>
     <div class="stats">
       <div class="stat"><b id="stCount">0</b><small>已上墙照片</small></div>
-      <div class="stat"><b>先审后发</b><small>审核通过才展示</small></div>
+      <div class="stat"><b>上传即上墙</b><small>无需等待 · 立刻展示</small></div>
       <div class="stat"><b>免登录</b><small>打开就能传</small></div>
     </div>
   </div>
@@ -120,7 +120,7 @@ footer a:hover{color:var(--ink)}
 
 <main class="shell">
   <section id="wall">
-    <div class="sec-head"><i>01</i><h2>照片墙</h2><small id="wallNote">已通过审核</small></div>
+    <div class="sec-head"><i>01</i><h2>照片墙</h2><small id="wallNote">和弦们上传的照片</small></div>
     <div class="grid" id="grid"><div class="empty">还没有照片，来传第一张吧。</div></div>
   </section>
 </main>
@@ -133,7 +133,7 @@ footer a:hover{color:var(--ink)}
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="上传照片">
   <div class="dialog">
     <div class="dlg-head">
-      <div><h3>上传照片</h3><small>传给管理员审核，通过后上墙 · JPG / PNG / WebP / GIF，≤ 15MB</small></div>
+      <div><h3>上传照片</h3><small>上传即展示在照片墙 · JPG / PNG / WebP / GIF，≤ 15MB</small></div>
       <button class="close" id="closeUpload" type="button" aria-label="关闭">×</button>
     </div>
     <div class="dlg-body">
@@ -147,9 +147,9 @@ footer a:hover{color:var(--ink)}
       <div class="fields">
         <div class="field"><label for="caption">配文（可选）</label><input id="caption" maxlength="120" placeholder="想对 h3r3 说的话、时间地点…"></div>
         <div class="field"><label for="author">署名（可选）</label><input id="author" maxlength="40" placeholder="不填就是匿名和弦"></div>
-        <div><button class="btn full" id="btnUpload">提交审核</button></div>
+        <div><button class="btn full" id="btnUpload">立即上传</button></div>
         <div class="msg" id="msg"></div>
-        <p class="tip">上传后不会立刻公开，需等管理员审核。通过即上墙，驳回则删除，不会留下。</p>
+        <p class="tip">上传即公开上墙，请只上传和 h3r3 相关的照片，不要传不当内容。违规图片管理员可随时下架。</p>
       </div>
     </div>
   </div>
@@ -185,7 +185,7 @@ drop.addEventListener('drop',e=>{if(e.dataTransfer.files[0])setFile(e.dataTransf
 
 $('btnUpload').onclick=async()=>{
   if(!file){msg('先选一张照片',true);return}
-  const btn=$('btnUpload');btn.disabled=true;btn.textContent='提交中…';
+  const btn=$('btnUpload');btn.disabled=true;btn.textContent='上传中…';
   try{
     const fd=new FormData();
     fd.append('photo',file);
@@ -194,13 +194,15 @@ $('btnUpload').onclick=async()=>{
     const r=await fetch(API+'/upload',{method:'POST',body:fd});
     const d=await r.json();
     if(!r.ok||d.ok===false)throw new Error(d.message||('HTTP '+r.status));
-    msg('已收到！等审核通过后就会出现在照片墙。');
+    msg('上传成功！已经出现在下方照片墙。');
     file=null;$('file').value='';$('preview').classList.remove('on');
     $('dropTitle').textContent='点击选图，或把照片拖进来';
     $('dropSub').textContent='单张不超过 15MB';
     $('caption').value='';$('author').value='';
+    load();
+    setTimeout(()=>$('modal').classList.remove('on'),1200);
   }catch(e){msg(e.message||'上传失败，稍后再试',true)}
-  finally{btn.disabled=false;btn.textContent='提交审核'}
+  finally{btn.disabled=false;btn.textContent='立即上传'}
 };
 
 async function load(){
